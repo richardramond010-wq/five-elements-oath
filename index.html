@@ -90,6 +90,38 @@
     .hero-content p{max-width:680px;margin:14px auto 0;padding:10px 16px;line-height:1.5;background:rgba(4,15,28,.78);border:1px solid rgba(229,189,112,.3);border-radius:7px;color:#fff8e9}
     .hero-content .actions{justify-content:center;margin-top:12px;gap:12px}
     @media(max-width:700px){.hero{aspect-ratio:16 / 11}.hero-art{object-fit:contain}.hero-content{padding-bottom:14px}.hero-content p{font-size:11px;max-width:94%}.hero-content .actions{gap:8px}.hero-content .actions .btn{min-width:0;padding:10px 12px;font-size:9px}}
+  
+    /* Final responsive refinement: preserve the existing visual identity while separating
+       the full artwork from navigation and call-to-action content. */
+    html, body { max-width:100%; overflow-x:hidden; }
+    .nav { position:relative; top:auto; left:auto; background:#061426; padding:14px 0; }
+    .navin { min-width:0; flex-wrap:wrap; }
+    .brand { min-width:0; }
+    .links { min-width:0; flex-wrap:wrap; align-items:center; }
+    .hero { display:flex; flex-direction:column; height:auto; min-height:0; aspect-ratio:auto; overflow:hidden; align-items:stretch; }
+    .hero:before { display:none; }
+    .hero-art { position:relative; inset:auto; display:block; width:100%; height:auto; aspect-ratio:1672 / 941; object-fit:contain; object-position:center; opacity:1; }
+    .hero > .wrap { width:100%; max-width:none; margin:0; background:linear-gradient(180deg,#0b2036,#061426); }
+    .hero-content { width:min(900px,92%); margin:0 auto; padding:26px 0 34px; text-align:center; }
+    .hero-content .actions { display:flex; justify-content:center; flex-wrap:wrap; gap:12px; margin:0 auto; }
+    .hero-content .actions .btn { min-width:0; min-height:46px; }
+    .hero-content p { display:block; width:auto; max-width:760px; margin:18px auto 0; padding:0; background:transparent; border:0; box-shadow:none; font-size:14px; line-height:1.7; text-align:center; }
+    @media(max-width:700px) {
+      .nav { padding:12px 0; }
+      .navin { align-items:flex-start; }
+      .links { gap:8px 12px; justify-content:flex-end; }
+      .language-control select { max-width:100px; }
+      .hero-content { padding:22px 0 28px; }
+      .hero-content .actions { flex-direction:column; align-items:stretch; width:min(320px,100%); }
+      .hero-content .actions .btn { width:100%; font-size:11px; }
+      .hero-content p { max-width:100%; font-size:13px; }
+    }
+    @media(max-width:420px) {
+      .brand { font-size:10px; letter-spacing:.14em; }
+      .links { font-size:10px; gap:7px 9px; }
+      .language-control select { font-size:11px; padding:5px 6px; }
+    }
+
   </style>
 </head>
 <body>
