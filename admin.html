@@ -1,0 +1,80 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Five Elements Oath · Admin</title>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<style>
+:root{color-scheme:dark}*{box-sizing:border-box}body{margin:0;background:#071526;color:#f5ead7;font:15px/1.5 system-ui, sans-serif}
+main{max-width:1050px;margin:48px auto;padding:24px}h1{font-family:Georgia,serif;font-size:38px;font-weight:500;color:#e5bd70}
+.panel{background:#10263b;border:1px solid #34506a;border-radius:8px;padding:24px;margin:20px 0}
+input{padding:12px;border-radius:4px;border:1px solid #668096;background:#071526;color:white;min-width:260px}
+button{padding:11px 16px;background:#e5bd70;color:#142238;border:0;border-radius:4px;font-weight:700;cursor:pointer}
+button.danger{background:#a94343;color:white}button:disabled{opacity:.5;cursor:wait}
+small,.muted{color:#b8c7d3}.hidden{display:none}.row{display:flex;gap:12px;align-items:center;flex-wrap:wrap}
+table{width:100%;border-collapse:collapse;margin-top:18px}th,td{text-align:left;padding:12px;border-bottom:1px solid #34506a;vertical-align:middle}
+.sig{max-width:160px;max-height:65px;background:white;border-radius:3px;padding:3px}
+#message{margin-top:14px;color:#f1d49b;white-space:pre-wrap}
+@media(max-width:650px){main{margin:12px auto;padding:14px}table{font-size:12px}th,td{padding:7px}.sig{max-width:90px}}
+</style></head>
+<body><main>
+<h1>Five Elements Oath</h1><p class="muted">Private administrator dashboard</p>
+<section class="panel" id="loginPanel">
+<h2>Administrator sign-in</h2>
+<p>Enter the authorised administrator email to receive a one-time sign-in link.</p>
+<div class="row"><input id="adminEmail" type="email" value="richardramond010@gmail.com" autocomplete="email"><button id="sendLink">Send sign-in link</button></div>
+<p class="muted">Only the authorised administrator account can access participant records.</p>
+</section>
+<section class="panel hidden" id="dashboard">
+<div class="row" style="justify-content:space-between"><h2>Participant submissions</h2><button id="logout">Sign out</button></div>
+<p id="count" class="muted"></p><div style="overflow-x:auto"><table><thead><tr><th>Name</th><th>Email</th><th>Submitted</th><th>Signature</th><th>Action</th></tr></thead><tbody id="rows"></tbody></table></div>
+</section><div id="message" role="status"></div>
+</main>
+<script>
+const URL='https://fjxoflztqonwdbtyoaef.supabase.co';
+const KEY='sb_publishable_cmDYaoWDWqWvq7xFym_olw_dT9U8oAx';
+const ADMIN='richardramond010@gmail.com';
+const client=window.supabase.createClient(URL,KEY);
+const $=id=>document.getElementById(id);
+function msg(t){$('message').textContent=t;}
+async function refresh(){
+ const {data,error}=await client.from('participants').select('id,created_at,"Full name",email,"signature path"').order('created_at',{ascending:false});
+ if(error){msg('Could not load records: '+error.message);return;}
+ $('rows').innerHTML=''; $('count').textContent=`${data.length} submission(s)`;
+ for(const p of data){
+  const tr=document.createElement('tr');
+  const td=(value)=>{const x=document.createElement('td');x.textContent=value||'';return x;};
+  tr.append(td(p['Full name']),td(p.email),td(new Date(p.created_at).toLocaleString()));
+  const sig=td('');
+  if(p['signature path']){
+   const {data:imgData,error:imgErr}=await client.storage.from('oath-signatures').createSignedUrl(p['signature path'],300);
+   if(!imgErr&&imgData?.signedUrl){const im=document.createElement('img');im.src=imgData.signedUrl;im.alt='Participant signature';im.className='sig';sig.append(im);}
+   else sig.textContent='Unavailable';
+  }
+  tr.append(sig);
+  const action=td('');const b=document.createElement('button');b.className='danger';b.textContent='Delete';b.addEventListener('click',async()=>{
+   if(!confirm(`Permanently delete the submission from ${p['Full name']}?`))return;
+   b.disabled=true;
+   const {error:delErr}=await client.from('participants').delete().eq('id',p.id);
+   if(delErr){msg('Delete failed: '+delErr.message);b.disabled=false;return;}
+   if(p['signature path']){const {error:storageErr}=await client.storage.from('oath-signatures').remove([p['signature path']]);if(storageErr)msg('Record deleted, but signature file cleanup failed: '+storageErr.message);}
+   tr.remove();$('count').textContent=`${Math.max(0,Number($('count').textContent.split(' ')[0])-1)} submission(s)`;
+  });action.append(b);tr.append(action);$('rows').append(tr);
+ }
+}
+async function showSession(){
+ const {data:{session}}=await client.auth.getSession();
+ if(session?.user?.email?.toLowerCase()===ADMIN){$('loginPanel').classList.add('hidden');$('dashboard').classList.remove('hidden');msg('Signed in as '+ADMIN);await refresh();}
+ else if(session){await client.auth.signOut();msg('This account is not authorised.');}
+}
+$('sendLink').addEventListener('click',async()=>{
+ const email=$('adminEmail').value.trim().toLowerCase();
+ if(email!==ADMIN){msg('This email is not authorised.');return;}
+ $('sendLink').disabled=true;const {error}=await client.auth.signInWithOtp({email,options:{emailRedirectTo:location.href.split('#')[0]}});
+ msg(error?'Could not send sign-in link: '+error.message:'A sign-in link has been sent. Open it on this device to access the dashboard.');
+ $('sendLink').disabled=false;
+});
+$('logout').addEventListener('click',async()=>{await client.auth.signOut();location.reload();});
+client.auth.onAuthStateChange(()=>showSession());
+showSession();
+</script></body></html>

@@ -19,3 +19,13 @@ LANGUAGE POLICY
 - Website interface, story and oath: English, Tamil and Hindi.
 - All individual and collective certificates: English only, regardless of the visitor's selected website language.
 - Certificate generation and email delivery are not implemented in this prototype and must be connected before collecting real submissions.
+
+
+SUPABASE INTEGRATION BUILD
+- index.html submits name/email/consent and a PNG signature to Supabase.
+- admin.html is a private administrator dashboard using email OTP sign-in.
+- SUPABASE_STORAGE_SETUP.sql must be run once in Supabase SQL Editor to create the private signature bucket and storage policies.
+- Existing participants table RLS policies must remain enabled.
+- The project URL and publishable key are included in client-side code. Publishable keys are designed for browser use; never put a service_role/secret key in this project.
+- Before public launch, test one dummy submission, admin sign-in, viewing and deletion. Configure backups and decide whether email/certificate delivery will be implemented.
+- Certificate generation and email delivery are not implemented in this build.
