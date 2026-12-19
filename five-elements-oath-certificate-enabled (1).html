@@ -385,7 +385,7 @@
         e.currentTarget.reset(); ctx.clearRect(0,0,canvas.width,canvas.height); hasInk=false;
       } catch(err) {
         console.error('Oath submission error:', err);
-        if (!oathWasSaved) status.textContent='We could not submit your oath. Please try again later or contact the event team.';
+        if (!oathWasSaved) status.textContent='Submission failed: '+(err?.message || String(err)); again later or contact the event team.';
         status.classList.add('show');
       } finally {
         submitBtn.disabled=false; submitBtn.textContent='Review my pledge';
