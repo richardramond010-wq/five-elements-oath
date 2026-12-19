@@ -67,36 +67,12 @@ async function showSession(){
  if(session?.user?.email?.toLowerCase()===ADMIN){$('loginPanel').classList.add('hidden');$('dashboard').classList.remove('hidden');msg('Signed in as '+ADMIN);await refresh();}
  else if(session){await client.auth.signOut();msg('This account is not authorised.');}
 }
-$('sendLink').addEventListener('click', async () => {
-  const email = $('adminEmail').value.trim().toLowerCase();
-
-  if (email !== ADMIN) {
-    msg('Email not authorised.');
-    return;
-  }
-
-  const button = $('sendLink');
-  button.disabled = true;
-  msg('Sending sign-in link...');
-
-  try {
-    const { data, error } = await client.auth.signInWithOtp({
-      email: email,
-      options: {
-        emailRedirectTo: 'https://five-elements-oath-w7nh.vercel.app/admin.html'
-      }
-    });
-
-    if (error) {
-      msg('ERROR: ' + error.message);
-    } else {
-      msg('Sign-in link requested. Check your Gmail inbox and Spam folder.');
-    }
-  } catch (err) {
-    msg('CONNECTION ERROR: ' + err.message);
-  } finally {
-    button.disabled = false;
-  }
+$('sendLink').addEventListener('click',async()=>{
+ const email=$('adminEmail').value.trim().toLowerCase();
+ if(email!==ADMIN){msg('This email is not authorised.');return;}
+ $('sendLink').disabled=true;const {error}=await client.auth.signInWithOtp({email,options:{emailRedirectTo:'https://five-elements-oath-w7nh.vercel.app/admin.html'}});
+ msg(error?'Could not send sign-in link: '+error.message:'Sign-in link sent to '+email+'. Open the email on this device; check Spam if it is not in your inbox.');
+ $('sendLink').disabled=false;
 });
 $('logout').addEventListener('click',async()=>{await client.auth.signOut();location.reload();});
 client.auth.onAuthStateChange(()=>showSession());
