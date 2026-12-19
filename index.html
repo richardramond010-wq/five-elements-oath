@@ -8,7 +8,7 @@
   <title>A Drop from Heaven, A Blossom of Hope</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@400;500;600;700&family=DM+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@400;500;600;700&family=DM+Sans:wght@400;500;600;700&family=Noto+Sans+Tamil:wght@400;500;600;700&family=Noto+Sans+Devanagari:wght@400;500;600;700&display=swap" rel="stylesheet">
   <style>
     :root{--night:#061426;--night2:#0b2036;--gold:#e5bd70;--cream:#fff8e9;--muted:#b8c5d3;--line:rgba(229,189,112,.25);--white:#fff}
     *{box-sizing:border-box} html{scroll-behavior:smooth} body{margin:0;background:var(--night);color:var(--cream);font-family:'DM Sans',sans-serif;line-height:1.6}
@@ -61,6 +61,14 @@
     .language-control select option{background:#10243a;color:#fff}
     .sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
     @media(max-width:650px){.navin{gap:10px}.links{gap:8px;flex-wrap:wrap;justify-content:flex-end}.language-control{margin-left:0}.language-control select{padding:6px;font-size:12px;max-width:100px}}
+  
+    /* Improved readability and proper Indic-script typography. */
+    html[lang="ta"] body, html[lang="ta"] button, html[lang="ta"] input, html[lang="ta"] select {font-family:'Noto Sans Tamil','DM Sans',sans-serif}
+    html[lang="hi"] body, html[lang="hi"] button, html[lang="hi"] input, html[lang="hi"] select {font-family:'Noto Sans Devanagari','DM Sans',sans-serif}
+    .hero-content .actions .btn{box-shadow:0 3px 18px rgba(0,0,0,.38);text-shadow:none}
+    .hero-content p{display:table;max-width:min(680px,94%);margin:16px auto 0;padding:9px 16px;background:rgba(4,15,28,.76);border:1px solid rgba(229,189,112,.28);border-radius:7px;color:#fff8e9;text-shadow:none;box-shadow:0 4px 18px rgba(0,0,0,.24)}
+    @media(max-width:700px){.hero-content p{font-size:13px;padding:8px 12px;line-height:1.65}.hero-content .actions{gap:9px}.hero-content .btn{padding:12px 14px;font-size:11px}}
+
   </style>
 </head>
 <body>
@@ -125,7 +133,7 @@
     ta: {
       'Our Story':'எங்கள் கதை','Creation':'படைப்பு','Take the Oath':'உறுதிமொழி ஏற்கவும்',
       'A Christmas-inspired public pledge':'கிறிஸ்துமஸ் உணர்வூட்டும் பொதுவான உறுதிமொழி',
-      'Discover the Story':'கதையை அறியுங்கள்','A shared promise to cherish life, care for one another, and protect the wonder of creation.':'உயிரை மதித்து, ஒருவரையொருவர் заботித்து, படைப்பின் அதிசயத்தைப் பாதுகாப்போம் என்ற பகிர்ந்த உறுதி.',
+      'Discover the Story':'கதையை அறியுங்கள்','A shared promise to cherish life, care for one another, and protect the wonder of creation.':'உயிரை மதித்து, ஒருவரையொருவர் அன்புடன் பேணி, படைப்பின் அழகைப் பாதுகாப்போம் என்ற பொதுவான உறுதி.',
       'A story of creation, care and hope':'படைப்பு, பரிவு மற்றும் நம்பிக்கையின் கதை','A World Entrusted to Us':'நம்மிடம் ஒப்படைக்கப்பட்ட உலகம்',
       'Listen closely. Creation has a story to tell—and every part of it is asking humanity to remember the gift it was given.':'கவனமாகக் கேளுங்கள். படைப்பிற்கு ஒரு கதை உண்டு. தனக்குக் கொடுக்கப்பட்ட அருட்கொடையை நினைவில் கொள்ளுமாறு ஒவ்வொரு படைப்பும் மனிதகுலத்தைக் கேட்கிறது.',
       'THE CREATOR':'படைப்பாளர்','“I made this world for all.”':'“இந்த உலகை அனைவருக்காகவும் படைத்தேன்.”',

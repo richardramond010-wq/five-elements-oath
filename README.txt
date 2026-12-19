@@ -13,3 +13,9 @@ This is a front-end prototype only. The form validates the participant details a
 
 NEXT BUILD
 Connect a secure backend/database, add duplicate-submission controls and an administrator close-event workflow, then implement individual PDF certificates and the final collective signature poster. Test the complete workflow before opening it to 500+ participants.
+
+
+LANGUAGE POLICY
+- Website interface, story and oath: English, Tamil and Hindi.
+- All individual and collective certificates: English only, regardless of the visitor's selected website language.
+- Certificate generation and email delivery are not implemented in this prototype and must be connected before collecting real submissions.
