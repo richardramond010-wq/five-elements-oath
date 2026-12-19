@@ -60,3 +60,44 @@ using (bucket_id = 'oath-signatures' and (auth.jwt() ->> 'email') = 'richardramo
 create policy "Oath admin signature delete"
 on storage.objects for delete to authenticated
 using (bucket_id = 'oath-signatures' and (auth.jwt() ->> 'email') = 'richardramond010@gmail.com');
+
+-- Enforce one successful oath per email address (case-insensitive).
+-- Existing participant rows and signatures are preserved. If an email already
+-- exists in the table, any further attempt with that email is rejected.
+create or replace function public.prevent_duplicate_oath_email()
+returns trigger
+language plpgsql
+security definer
+set search_path = public
+as $$
+declare
+  normalized_email text;
+begin
+  normalized_email := lower(trim(coalesce(new.email, '')));
+  if normalized_email = '' then
+    raise exception 'An email address is required.' using errcode = '23502';
+  end if;
+
+  -- Serialize simultaneous submissions using the same normalized email.
+  perform pg_advisory_xact_lock(hashtextextended(normalized_email, 0));
+
+  if exists (
+    select 1
+    from public.participants p
+    where lower(trim(coalesce(p.email, ''))) = normalized_email
+  ) then
+    raise exception 'This email address has already taken the Five Elements Oath.'
+      using errcode = '23505';
+  end if;
+
+  new.email := normalized_email;
+  return new;
+end;
+$$;
+
+revoke all on function public.prevent_duplicate_oath_email() from public;
+
+drop trigger if exists prevent_duplicate_oath_email on public.participants;
+create trigger prevent_duplicate_oath_email
+before insert on public.participants
+for each row execute function public.prevent_duplicate_oath_email();

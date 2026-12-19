@@ -177,7 +177,7 @@
   </div>
 </section>
 <section class="elements" id="elements"><div class="wrap"><div class="section-kicker">One creation, woven together</div><h2 class="section-title">Five expressions of one world.</h2><p class="intro">The elements are not separate symbols in our story. They meet in the flowing river, the moving breeze, the warmth of light, the living soil and the infinite heavens.</p><div class="element-grid"><article class="element water"><div class="symbol">≈</div><h3>Water</h3><p>The gift that nourishes and renews life.</p></article><article class="element air"><div class="symbol">〰</div><h3>Air</h3><p>The unseen breath that sustains every living being.</p></article><article class="element fire"><div class="symbol">✧</div><h3>Fire</h3><p>The warmth and light that guide and transform.</p></article><article class="element land"><div class="symbol">❧</div><h3>Land</h3><p>The fertile home that roots and feeds life.</p></article><article class="element space"><div class="symbol">✦</div><h3>Space</h3><p>The vast wonder that holds our shared existence.</p></article></div></div></section>
-    <section class="pledge" id="oath"><div class="wrap"><div style="text-align:center"><div class="section-kicker">Make your promise</div><h2 class="section-title">The Oath of One Creation</h2><p class="intro" style="margin:0 auto">Read the pledge, enter your details and sign below. Your signature is a personal expression of commitment.</p></div><div class="pledge-box"><div class="pledge-text"><p>I pledge to honour the gift of life and to treat every person with dignity, kindness and compassion.</p><p>I promise to care for the world we share: to protect its waters, keep its air clean, use energy responsibly, nurture the land and respect the wonders of the universe.</p><p>Inspired by the love and hope represented by the Child Jesus, I will choose peace over harm, care over indifference and responsibility over neglect.</p><p><strong>I am one person, but my promise matters. Together, our actions can help create a more compassionate and sustainable world.</strong></p></div><div class="signature-wrap"><form id="oathForm"><div class="field-grid"><div class="field"><label for="fullName">Full name</label><input id="fullName" name="fullName" autocomplete="name" required maxlength="100" placeholder="Enter your full name"></div><div class="field"><label for="email">Email address</label><input id="email" name="email" type="email" autocomplete="email" required maxlength="160" placeholder="name@example.com"></div></div><div class="sig-head"><label for="signature">Your handwritten signature</label><button class="clear" type="button" id="clearSignature">Clear signature</button></div><div class="canvas-shell"><canvas id="signature" aria-label="Draw your signature here"></canvas></div><label class="consent"><input id="agree" type="checkbox" required><span>I have read the oath and freely make this pledge. I agree that my signature may be included in the initiative's collective signature artwork.</span></label><button class="btn primary" type="submit">Submit my oath &amp; receive blessing card</button><div class="status" id="status" role="status"></div></form></div></div></div></section>
+    <section class="pledge" id="oath"><div class="wrap"><div style="text-align:center"><div class="section-kicker">Make your promise</div><h2 class="section-title">The Oath of One Creation</h2><p class="intro" style="margin:0 auto">Read the pledge, enter your details and sign below. Your signature is a personal expression of commitment.</p></div><div class="pledge-box"><div class="pledge-text"><p>I pledge to honour the gift of life and to treat every person with dignity, kindness and compassion.</p><p>I promise to care for the world we share: to protect its waters, keep its air clean, use energy responsibly, nurture the land and respect the wonders of the universe.</p><p>Inspired by the love and hope represented by the Child Jesus, I will choose peace over harm, care over indifference and responsibility over neglect.</p><p><strong>I am one person, but my promise matters. Together, our actions can help create a more compassionate and sustainable world.</strong></p></div><div class="signature-wrap"><form id="oathForm"><div class="field-grid"><div class="field"><label for="fullName">Full name</label><input id="fullName" name="fullName" autocomplete="name" required maxlength="100" placeholder="Enter your full name"></div><div class="field"><label for="email">Email address</label><input id="email" name="email" type="email" autocomplete="email" required maxlength="160" placeholder="name@example.com"></div></div><div class="sig-head"><label for="signature">Your handwritten signature</label><button class="clear" type="button" id="clearSignature">Clear signature</button></div><div class="canvas-shell"><canvas id="signature" aria-label="Draw your signature here"></canvas></div><label class="consent"><input id="agree" type="checkbox" required><span>I have read the oath and freely make this pledge. I agree that my signature may be included in the initiative's collective signature artwork.</span></label><button class="btn primary" type="submit">Submit my oath</button><div class="status" id="status" role="status"></div></form></div></div></div></section>
   </main>
   <footer class="footer"><div class="wrap footer-in"><span><span class="smallgold">A Drop from Heaven, A Blossom of Hope</span> · A public pledge inspired by the five elements.</span><span>Creative initiative · Department of Biotechnology</span></div></footer>
 
@@ -313,11 +313,11 @@
     const oathClient = window.supabase.createClient(window.OATH_SUPABASE_URL, window.OATH_SUPABASE_KEY);
 
     async function createPersonalGreetingCard(fullName) {
-      // Attach load handlers BEFORE setting src so cached images cannot race the handler.
+      // The approved artwork is the complete card. Only the participant name is added.
       const image = new Image();
       const imageReady = new Promise((resolve, reject) => {
         image.onload = resolve;
-        image.onerror = () => reject(new Error('The Christmas greeting-card artwork could not be loaded.'));
+        image.onerror = () => reject(new Error('The approved Christmas greeting-card artwork could not be loaded.'));
       });
       image.src = './greeting-card-background.png';
       await imageReady;
@@ -329,87 +329,37 @@
       if (!cardCtx) throw new Error('Your browser could not prepare the greeting card.');
       cardCtx.drawImage(image, 0, 0, card.width, card.height);
 
-      // The artwork leaves a clear parchment area on the right for the personal message.
-      const centerX = 970;
-      const textWidth = 820;
       const safeName = String(fullName).replace(/[<>]/g, '').replace(/\s+/g, ' ').trim();
-      const wrapText = (text, font, maxWidth) => {
-        cardCtx.font = font;
-        const words = text.split(/\s+/);
-        const lines = [];
-        let line = '';
-        for (const word of words) {
-          const candidate = line ? line + ' ' + word : word;
-          if (cardCtx.measureText(candidate).width > maxWidth && line) {
-            lines.push(line);
-            line = word;
-          } else line = candidate;
-        }
-        if (line) lines.push(line);
-        return lines;
-      };
-      const drawWrapped = (text, y, font, color, lineHeight, maxWidth=textWidth) => {
-        const lines = wrapText(text, font, maxWidth);
-        cardCtx.font = font;
-        cardCtx.fillStyle = color;
-        cardCtx.textAlign = 'center';
-        lines.forEach((line, index) => cardCtx.fillText(line, centerX, y + index * lineHeight));
-        return y + lines.length * lineHeight;
-      };
-
-      cardCtx.textAlign = 'center';
-      cardCtx.shadowColor = 'rgba(88, 49, 12, 0.16)';
-      cardCtx.shadowBlur = 2;
-      cardCtx.fillStyle = '#173d2d';
-      cardCtx.font = 'italic 43px Georgia, serif';
-      cardCtx.fillText('My beloved Child,', centerX, 190);
-
-      // Personalised name ribbon, matching the approved second design.
-      const ribbonWidth = Math.min(690, Math.max(430, cardCtx.measureText(safeName).width + 110));
-      const ribbonX = centerX - ribbonWidth / 2;
-      const ribbonY = 216;
-      const ribbonH = 58;
-      cardCtx.shadowColor = 'rgba(76, 25, 12, 0.25)';
-      cardCtx.shadowBlur = 7;
+      // Place the name in a compact red-and-gold ribbon immediately below the greeting.
+      // The original message and all artwork remain untouched.
+      const centerX = 875;
+      const ribbonY = 205;
+      const ribbonH = 26;
+      cardCtx.save();
+      cardCtx.shadowColor = 'rgba(65, 20, 8, 0.24)';
+      cardCtx.shadowBlur = 5;
       cardCtx.fillStyle = '#7d1f19';
       cardCtx.strokeStyle = '#d9a844';
-      cardCtx.lineWidth = 4;
+      cardCtx.lineWidth = 2;
+      const nameFont = safeName.length > 34 ? 15 : safeName.length > 25 ? 16 : safeName.length > 17 ? 18 : 19;
+      cardCtx.font = `bold ${nameFont}px Georgia, serif`;
+      const ribbonWidth = Math.min(610, Math.max(300, cardCtx.measureText(safeName).width + 54));
+      const ribbonX = centerX - ribbonWidth / 2;
       cardCtx.beginPath();
-      cardCtx.roundRect(ribbonX, ribbonY, ribbonWidth, ribbonH, 12);
+      cardCtx.roundRect(ribbonX, ribbonY, ribbonWidth, ribbonH, 8);
       cardCtx.fill();
       cardCtx.stroke();
       cardCtx.shadowBlur = 0;
       cardCtx.fillStyle = '#ffe7a0';
-      const nameFont = safeName.length > 34 ? 25 : safeName.length > 25 ? 29 : safeName.length > 17 ? 33 : 37;
-      cardCtx.font = `bold ${nameFont}px Georgia, serif`;
-      cardCtx.fillText(safeName, centerX, ribbonY + 39, ribbonWidth - 42);
-
-      // Compact, legible copy is deliberately fitted above the five element emblems.
-      let y = 315;
-      const paragraphs = [
-        'I see the love you carry for My creation, and your promise fills My heart with joy.',
-        'Thank you for taking the Five Elements Oath. By promising to cherish Water, Air, Fire, Land and Space, you have chosen to become a guardian of the beautiful world entrusted to you.',
-        'Never think your promise is too small. Every act of kindness, every drop of water saved, every life protected and every effort to preserve creation makes a difference.',
-        'I am proud of your compassionate heart. Continue to walk with love, courage and faith. Let your actions bring hope to the world and inspire others.'
-      ];
-      for (const paragraph of paragraphs) {
-        y = drawWrapped(paragraph, y, 'italic 21px Georgia, serif', '#263329', 27) + 8;
-      }
-
-      // Closing blessing, placed in a reserved area above the elemental symbols.
-      cardCtx.fillStyle = '#8b281f';
-      cardCtx.font = 'bold italic 23px Georgia, serif';
       cardCtx.textAlign = 'center';
-      cardCtx.fillText('You are loved. Your promise matters.', centerX, Math.min(y + 2, 770), textWidth);
-      cardCtx.fillText('And you are never alone.', centerX, Math.min(y + 34, 802), textWidth);
-      cardCtx.fillStyle = '#76501e';
-      cardCtx.font = 'italic 20px Georgia, serif';
-      cardCtx.fillText('With love and blessings.', centerX, Math.min(y + 68, 834), textWidth);
+      cardCtx.textBaseline = 'middle';
+      cardCtx.fillText(safeName, centerX, ribbonY + ribbonH / 2 + 1, ribbonWidth - 24);
+      cardCtx.restore();
 
       const blob = await new Promise(resolve => card.toBlob(resolve, 'image/png'));
       if (!blob) throw new Error('The personalised greeting card image could not be created.');
       const cleanName = safeName.replace(/[^a-z0-9]+/gi, '-').replace(/^-|-$/g, '') || 'Child';
-      const filename = 'Five-Elements-Blessing-' + cleanName + '.png';
+      const filename = 'Five-Elements-Greeting-' + cleanName + '.png';
       const file = new File([blob], filename, { type: 'image/png' });
       const url = URL.createObjectURL(blob);
       const link = document.createElement('a');
@@ -449,6 +399,11 @@
         });
         if(insertError) {
           await oathClient.storage.from('oath-signatures').remove([objectPath]);
+          if (insertError.code === '23505' || /already taken the Five Elements Oath/i.test(insertError.message || '')) {
+            const duplicateError = new Error('DUPLICATE_OATH_EMAIL');
+            duplicateError.code = '23505';
+            throw duplicateError;
+          }
           throw insertError;
         }
         oathWasSaved = true;
@@ -479,10 +434,16 @@
         e.currentTarget.reset(); ctx.clearRect(0,0,canvas.width,canvas.height); hasInk=false;
       } catch(err) {
         console.error('Oath submission error:', err);
-        if (!oathWasSaved) status.textContent='Submission failed: ' + (err && err.message ? err.message : String(err));
+        if (!oathWasSaved) {
+          if (err && (err.code === '23505' || err.message === 'DUPLICATE_OATH_EMAIL')) {
+            status.textContent='You have already taken the Five Elements Oath. Thank you for your commitment!';
+          } else {
+            status.textContent='Submission failed: ' + (err && err.message ? err.message : String(err));
+          }
+        }
         status.classList.add('show');
       } finally {
-        submitBtn.disabled=false; submitBtn.textContent='Submit my oath & receive blessing card';
+        submitBtn.disabled=false; submitBtn.textContent='Submit my oath';
       }
     });
 
