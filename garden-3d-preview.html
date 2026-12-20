@@ -32,15 +32,32 @@ let nativityModel=null;
 const nativityLoader=new GLTFLoader();
 nativityLoader.load('./SJC_Hope_Garden_Nativity.glb',(gltf)=>{
   nativityModel=gltf.scene;
-  const bounds=new THREE.Box3().setFromObject(nativityModel);
-  const size=bounds.getSize(new THREE.Vector3());
-  const center=bounds.getCenter(new THREE.Vector3());
-  nativityModel.position.sub(center);
-  const maxDim=Math.max(size.x,size.y,size.z)||1;
-  nativityModel.scale.setScalar(5.5/maxDim);
-  nativityModel.position.set(0,7.0,-36);
+
+  // Scale the complete Nativity so it is clearly visible from the garden entrance.
+  const originalBounds=new THREE.Box3().setFromObject(nativityModel);
+  const originalSize=originalBounds.getSize(new THREE.Vector3());
+  const originalCenter=originalBounds.getCenter(new THREE.Vector3());
+  const maxDim=Math.max(originalSize.x,originalSize.y,originalSize.z)||1;
+  const modelScale=10.5/maxDim;
+  nativityModel.scale.setScalar(modelScale);
+
+  // Recalculate the scaled bounds, then place the model's lowest point
+  // directly on the meadow surface (the meadow top is y = -0.12).
+  nativityModel.updateMatrixWorld(true);
+  const scaledBounds=new THREE.Box3().setFromObject(nativityModel);
+  const scaledCenter=scaledBounds.getCenter(new THREE.Vector3());
+  nativityModel.position.set(
+    -scaledCenter.x,
+    -0.12 - scaledBounds.min.y + 0.025,
+    -24 - scaledCenter.z
+  );
+
   scene.add(nativityModel);
-},undefined,(err)=>{console.error('3D Nativity model failed to load:',err);});
+  document.getElementById('state').textContent += ' · Nativity loaded';
+},undefined,(err)=>{
+  console.error('3D Nativity model failed to load:',err);
+  document.getElementById('state').textContent='Nativity model failed to load';
+});
 
 // A light botanical border and distant trees, kept low-poly for older laptops.
 const trunkMat=material(0x765038),leafMat=[material(0x2d6338),material(0x3c7840),material(0x568c48)];function makeTree(x,z,s=1){const g=new THREE.Group();const trunk=new THREE.Mesh(new THREE.CylinderGeometry(.13*s,.22*s,2.4*s,7),trunkMat);trunk.position.y=1.2*s;g.add(trunk);for(let j=0;j<5;j++){const crown=new THREE.Mesh(new THREE.IcosahedronGeometry((.85+Math.random()*.25)*s,1),leafMat[j%3]);crown.position.set((Math.random()-.5)*.65*s,(2.2+j*.28)*s,(Math.random()-.5)*.5*s);g.add(crown);}g.position.set(x,0,z);scene.add(g);}for(let i=0;i<18;i++){let side=i%2?1:-1;makeTree(side*(17+Math.random()*12),-22+Math.random()*45,.8+Math.random()*.8);}
