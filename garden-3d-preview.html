@@ -34,7 +34,7 @@
 <div id="gardenSearch" style="position:fixed;z-index:8;top:105px;left:16px;width:min(310px,calc(100vw - 32px));font:13px Arial,sans-serif;background:rgba(10,30,24,.88);border:1px solid #e3c88d99;border-radius:12px;padding:10px;backdrop-filter:blur(8px);pointer-events:auto"><label for="nameSearch" style="display:block;color:#fff1c8;font-weight:bold;margin:0 0 7px">Find a participant</label><input id="nameSearch" type="search" placeholder="Search participant name…" autocomplete="off" style="width:100%;padding:11px;border-radius:8px;border:1px solid #c9b27e;background:#fffaf0;color:#173b2a;font-size:16px"><div id="searchResults" style="max-height:30vh;overflow:auto;margin-top:6px"></div></div>
 <div id="joystick" aria-label="Virtual movement joystick"><div id="joystickKnob"></div></div>
 <div class="legend">A garden of promises · Each flower represents a participant</div>
-<div class="controls"><button id="home">Return to starting view</button><button id="full">Projector mode</button></div>
+<div class="controls"><button id="home">Return to starting view</button><button id="full">Projector mode</button><button id="rainSound" aria-pressed="false">Rain sound: Off</button></div>
 <div class="notice" id="notice"></div>
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js"}}</script>
 <script type="module">
@@ -112,6 +112,44 @@ makeCloud(-25, 22, -48, 1.0);
 makeCloud(3, 25, -66, 1.15);
 makeCloud(29, 21, -52, 0.9);
 makeCloud(-5, 19, -38, 0.72);
+
+// Registration-triggered rain: one visible droplet is created for each new participant.
+const growthEvents=[];
+const growthDrops=[];
+const splashRings=[];
+const dropGeo=new THREE.SphereGeometry(0.16,16,12);
+const dropMat=new THREE.MeshPhysicalMaterial({color:0x9be5f4,roughness:0.08,metalness:0.02,transparent:true,opacity:0.92,clearcoat:1,clearcoatRoughness:0.05});
+const splashMat=new THREE.MeshBasicMaterial({color:0xc8f4ef,transparent:true,opacity:0.75,side:THREE.DoubleSide});
+function triggerDropToBloom(plant){
+  const drop=new THREE.Mesh(dropGeo,dropMat.clone());
+  drop.scale.set(0.78,1.35,0.78);
+  drop.position.set(plant.position.x,15,plant.position.z);
+  scene.add(drop);
+  // Hide the new plant until the droplet reaches the soil.
+  plant.scale.set(1,0.015,1);
+  const ring=new THREE.Mesh(new THREE.RingGeometry(0.12,0.22,32),splashMat.clone());
+  ring.rotation.x=-Math.PI/2; ring.position.set(plant.position.x,0.035,plant.position.z); ring.visible=false; scene.add(ring);
+  growthEvents.push({drop,plant,ring,phase:'fall',elapsed:0,startY:15,duration:2.7});
+}
+function updateGrowthEvents(dt){
+  for(let i=growthEvents.length-1;i>=0;i--){
+    const e=growthEvents[i]; e.elapsed+=dt;
+    if(e.phase==='fall'){
+      const t=Math.min(e.elapsed/e.duration,1);
+      const ease=1-Math.pow(1-t,3);
+      e.drop.position.y=e.startY*(1-ease)+0.22*ease;
+      e.drop.position.x=e.plant.position.x+Math.sin(t*Math.PI*2)*0.12;
+      if(t>=1){scene.remove(e.drop);e.ring.visible=true;e.phase='grow';e.elapsed=0;if(bloomSoundEnabled){bloomAudio.currentTime=0;bloomAudio.play().catch(err=>console.warn('Bloom sound playback blocked:',err));}}
+    }else{
+      const t=Math.min(e.elapsed/1.9,1);
+      const ease=1-Math.pow(1-t,3);
+      e.plant.scale.y=0.015+0.985*ease;
+      e.ring.scale.setScalar(0.5+ease*3.2);
+      e.ring.material.opacity=0.72*(1-t);
+      if(t>=1){scene.remove(e.ring);growthEvents.splice(i,1);}
+    }
+  }
+}
 const material=(c,r=.85)=>new THREE.MeshStandardMaterial({color:c,roughness:r});
 // Rolling green meadow with a winding stone-edged path.
 const ground=new THREE.Mesh(new THREE.PlaneGeometry(170,170),material(0x477a45));ground.rotation.x=-Math.PI/2;ground.position.y=-.12;scene.add(ground);
@@ -305,7 +343,7 @@ function isClearPlantSpot(x,z,placed,minGap){
   for(const q of placed){if((x-q.x)**2+(z-q.z)**2<minGap*minGap)return false;}
   return true;
 }
-function placePlants(rows){
+function placePlants(rows,newIds=new Set()){
   plants.forEach(p=>scene.remove(p));plants=[];
   const total=rows.length, placed=[];
   const minGap=total>500?1.05:total>250?1.35:total>100?1.7:2.15;
@@ -330,18 +368,21 @@ function placePlants(rows){
     placed.push(spot);
     const scale=total>500?.62:total>250?.70:total>100?.80:1;
     const plant=makePlant(r.display_name||'Hope Guardian',i,scale);
-    plant.position.set(spot.x,0,spot.z);plant.userData.record=r;scene.add(plant);plants.push(plant);
+    plant.position.set(spot.x,0,spot.z);plant.userData.record=r;scene.add(plant);plants.push(plant);if(newIds.has(String(r.id)))triggerDropToBloom(plant);
   });
   document.getElementById('count').textContent=total.toLocaleString();
   document.getElementById('state').textContent='Live data · '+total+' plants';
 }
-async function loadRecords(){try{const u=SUPABASE_URL+'/rest/v1/promise_garden?select=id,display_name,planted_at&order=planted_at.asc';const res=await fetch(u,{headers:{apikey:SUPABASE_KEY,Authorization:'Bearer '+SUPABASE_KEY}});if(!res.ok)throw new Error('Supabase returned '+res.status);const rows=await res.json();placePlants(rows);}catch(err){document.getElementById('state').textContent='Could not load live records';placePlants([{display_name:'Hope Guardian 1'},{display_name:'Hope Guardian 2'},{display_name:'Hope Guardian 3'}]);console.warn(err);}}
+let knownRegistrationIds=null;
+async function loadRecords(){try{const u=SUPABASE_URL+'/rest/v1/promise_garden?select=id,display_name,planted_at&order=planted_at.asc';const res=await fetch(u,{headers:{apikey:SUPABASE_KEY,Authorization:'Bearer '+SUPABASE_KEY},cache:'no-store'});if(!res.ok)throw new Error('Supabase returned '+res.status);const rows=await res.json();const currentIds=new Set(rows.map(r=>String(r.id)));const newIds=knownRegistrationIds===null?new Set():new Set([...currentIds].filter(id=>!knownRegistrationIds.has(id)));const changed=knownRegistrationIds===null||currentIds.size!==knownRegistrationIds.size||newIds.size>0;knownRegistrationIds=currentIds;if(changed)placePlants(rows,newIds);}catch(err){document.getElementById('state').textContent='Could not load live records';console.warn(err);}}
 loadRecords();
+// Check for newly completed registrations so each new participant gets their own drop-to-flower moment.
+setInterval(loadRecords,1000);
 const searchInput=document.getElementById('nameSearch');
 const searchResults=document.getElementById('searchResults');
 let gardenRows=[];
 const originalPlacePlants=placePlants;
-placePlants=function(rows){gardenRows=rows||[];originalPlacePlants(rows);};
+placePlants=function(rows,newIds=new Set()){gardenRows=rows||[];originalPlacePlants(rows,newIds);};
 function showSearchResults(){
   const q=searchInput.value.trim().toLowerCase(); searchResults.innerHTML='';
   if(!q){searchResults.innerHTML='<div style="color:#e8dfc9;padding:7px 2px">Type a participant name to find their flower.</div>';return;}
@@ -352,7 +393,26 @@ function showSearchResults(){
 searchInput.addEventListener('input',showSearchResults);
 searchInput.addEventListener('focus',()=>{if(!searchInput.value)showSearchResults();});
 const keys={};addEventListener('keydown',e=>keys[e.code]=true);addEventListener('keyup',e=>keys[e.code]=false);const clock=new THREE.Clock();
-function animate(){requestAnimationFrame(animate);const dt=Math.min(clock.getDelta(),.04);{const speed=6.2;const f=(keys.KeyW||keys.ArrowUp?1:0)-(keys.KeyS||keys.ArrowDown?1:0)-joystickVector.y;const side=(keys.KeyD||keys.ArrowRight?1:0)-(keys.KeyA||keys.ArrowLeft?1:0)+joystickVector.x;if(touchMode){const forward=new THREE.Vector3();camera.getWorldDirection(forward);forward.y=0;forward.normalize();const right=new THREE.Vector3().crossVectors(forward,new THREE.Vector3(0,1,0)).normalize();camera.position.addScaledVector(forward,f*speed*dt);camera.position.addScaledVector(right,side*speed*dt);}else{const forward=new THREE.Vector3();camera.getWorldDirection(forward);forward.y=0;forward.normalize();const right=new THREE.Vector3().crossVectors(forward,new THREE.Vector3(0,1,0)).normalize();camera.position.addScaledVector(forward,f*speed*dt);camera.position.addScaledVector(right,side*speed*dt);}camera.position.y=2.0;camera.position.x=THREE.MathUtils.clamp(camera.position.x,-24,24);camera.position.z=THREE.MathUtils.clamp(camera.position.z,-43,22);}const t=performance.now()*.0005;cloudGroups.forEach(({cloud,baseX,drift})=>{cloud.position.x=baseX+Math.sin(t*drift)*2.2;});waterUniforms.uTime.value += dt;if(nativityModel){nativityModel.rotation.y=Math.sin(t*.35)*.025;}plants.forEach((p,i)=>{p.userData.bloom.rotation.z=Math.sin(t+i*.7)*.035;p.userData.label.quaternion.copy(camera.quaternion);});wildlife.forEach((w,i)=>{const q=w.group; if(w.kind==='bird'){q.position.y=w.baseY+Math.sin(t*4+w.phase)*.35;q.position.x+=Math.sin(t*1.5+w.phase)*.002;q.rotation.z=Math.sin(t*5+w.phase)*.12;}else if(w.kind==='butterfly'){q.position.y=w.baseY+Math.sin(t*5+w.phase)*.28;q.position.x+=Math.sin(t*2+w.phase)*.004;q.rotation.y=Math.sin(t*3+w.phase)*.35;}else if(w.kind==='rabbit'){q.position.y=Math.max(0,Math.sin(t*1.4+w.phase)*.08);q.rotation.y=Math.sin(t*.7+w.phase)*.08;}else{q.rotation.y=Math.sin(t*.5+w.phase)*.08;}});renderer.render(scene,camera);}animate();
+function animate(){requestAnimationFrame(animate);const dt=Math.min(clock.getDelta(),.04);{const speed=6.2;const f=(keys.KeyW||keys.ArrowUp?1:0)-(keys.KeyS||keys.ArrowDown?1:0)-joystickVector.y;const side=(keys.KeyD||keys.ArrowRight?1:0)-(keys.KeyA||keys.ArrowLeft?1:0)+joystickVector.x;if(touchMode){const forward=new THREE.Vector3();camera.getWorldDirection(forward);forward.y=0;forward.normalize();const right=new THREE.Vector3().crossVectors(forward,new THREE.Vector3(0,1,0)).normalize();camera.position.addScaledVector(forward,f*speed*dt);camera.position.addScaledVector(right,side*speed*dt);}else{const forward=new THREE.Vector3();camera.getWorldDirection(forward);forward.y=0;forward.normalize();const right=new THREE.Vector3().crossVectors(forward,new THREE.Vector3(0,1,0)).normalize();camera.position.addScaledVector(forward,f*speed*dt);camera.position.addScaledVector(right,side*speed*dt);}camera.position.y=2.0;camera.position.x=THREE.MathUtils.clamp(camera.position.x,-24,24);camera.position.z=THREE.MathUtils.clamp(camera.position.z,-43,22);}const t=performance.now()*.0005;cloudGroups.forEach(({cloud,baseX,drift})=>{cloud.position.x=baseX+Math.sin(t*drift)*2.2;});
+updateGrowthEvents(dt);waterUniforms.uTime.value += dt;if(nativityModel){nativityModel.rotation.y=Math.sin(t*.35)*.025;}plants.forEach((p,i)=>{p.userData.bloom.rotation.z=Math.sin(t+i*.7)*.035;p.userData.label.quaternion.copy(camera.quaternion);});wildlife.forEach((w,i)=>{const q=w.group; if(w.kind==='bird'){q.position.y=w.baseY+Math.sin(t*4+w.phase)*.35;q.position.x+=Math.sin(t*1.5+w.phase)*.002;q.rotation.z=Math.sin(t*5+w.phase)*.12;}else if(w.kind==='butterfly'){q.position.y=w.baseY+Math.sin(t*5+w.phase)*.28;q.position.x+=Math.sin(t*2+w.phase)*.004;q.rotation.y=Math.sin(t*3+w.phase)*.35;}else if(w.kind==='rabbit'){q.position.y=Math.max(0,Math.sin(t*1.4+w.phase)*.08);q.rotation.y=Math.sin(t*.7+w.phase)*.08;}else{q.rotation.y=Math.sin(t*.5+w.phase)*.08;}});renderer.render(scene,camera);}animate();
+// Participant drop-to-bloom sound supplied by the project owner.
+const bloomAudio = new Audio('./falling-splashing-flowering-gentle.wav');
+bloomAudio.preload = 'auto';
+bloomAudio.volume = 0.9;
+let bloomSoundEnabled = false;
+const rainButton = document.getElementById('rainSound');
+rainButton.textContent = 'Bloom sound: Off';
+rainButton.addEventListener('click', async () => {
+  bloomSoundEnabled = !bloomSoundEnabled;
+  rainButton.setAttribute('aria-pressed', String(bloomSoundEnabled));
+  rainButton.textContent = bloomSoundEnabled ? 'Bloom sound: On' : 'Bloom sound: Off';
+  if (bloomSoundEnabled) {
+    // A brief muted play/pause unlocks audio playback after the visitor's gesture.
+    try { bloomAudio.muted = true; await bloomAudio.play(); bloomAudio.pause(); bloomAudio.currentTime = 0; bloomAudio.muted = false; }
+    catch (err) { bloomAudio.muted = false; console.warn('Audio could not be enabled:', err); }
+  }
+});
+
 document.getElementById('home').onclick=()=>{camera.position.set(0,2,17);camera.rotation.set(0,0,0);};document.getElementById('full').onclick=()=>{if(!document.fullscreenElement)document.documentElement.requestFullscreen?.();else document.exitFullscreen?.();};
 addEventListener('resize',()=>{const w=window.visualViewport?.width||innerWidth;const h=window.visualViewport?.height||innerHeight;camera.aspect=w/h;camera.updateProjectionMatrix();renderer.setPixelRatio(Math.min(devicePixelRatio,touchMode?1.15:1.35));renderer.setSize(w,h);});
 </script></body></html>
