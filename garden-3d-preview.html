@@ -35,10 +35,10 @@
 <div class="top"><div><div class="brand">SJC Hope Garden</div><div class="tag">A Drop from Heaven, A Blossom of Hope</div></div><div class="panel">Promises planted<br><span class="count" id="count">—</span><div class="small" id="state">Connecting to garden…</div></div></div>
 <div id="gardenSearch" style="position:fixed;z-index:8;top:105px;left:16px;width:min(310px,calc(100vw - 32px));font:13px Arial,sans-serif;background:rgba(10,30,24,.88);border:1px solid #e3c88d99;border-radius:12px;padding:10px;backdrop-filter:blur(8px);pointer-events:auto"><label for="nameSearch" style="display:block;color:#fff1c8;font-weight:bold;margin:0 0 7px">Find a participant</label><input id="nameSearch" type="search" placeholder="Search participant name…" autocomplete="off" style="width:100%;padding:11px;border-radius:8px;border:1px solid #c9b27e;background:#fffaf0;color:#173b2a;font-size:16px"><div id="searchResults" style="max-height:30vh;overflow:auto;margin-top:6px"></div></div>
 <div id="joystick" aria-label="Virtual movement joystick"><div id="joystickKnob"></div></div>
-<div class="tip" id="tip">W A S D / arrow keys to walk · Drag garden to look · Search with your cursor</div><div class="legend">A garden of promises · Each flower represents a participant</div>
+<div class="legend">A garden of promises · Each flower represents a participant</div>
 <div class="controls"><button id="walk">Enter garden</button><button id="home">Return to starting view</button><button id="full">Projector mode</button></div>
 <div class="notice" id="notice"></div>
-<div class="overlay" id="welcome"><div class="welcome"><h1>Welcome to SJC Hope Garden</h1><p>Enter a peaceful garden where every promise becomes a living bloom. The 3D Nativity scene stands at the heart of the garden, surrounded by the flowers of hope.</p><p id="welcomeHelp"><b>Explore:</b> Use W A S D or the arrow keys to walk. Move your mouse to look around. Press Esc to release the mouse.</p><button id="start">Enter the garden</button><p class="small">Explore the garden · Participant records are displayed from the garden database</p></div></div>
+<div class="overlay" id="welcome"><div class="welcome"><h1>Welcome to SJC Hope Garden</h1><p>Enter a peaceful garden where every promise becomes a living bloom. The 3D Nativity scene stands at the heart of the garden, surrounded by the flowers of hope.</p><button id="start">Enter the garden</button><p class="small">Explore the garden · Participant records are displayed from the garden database</p></div></div>
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js"}}</script>
 <script type="module">
 import * as THREE from 'three';
@@ -57,10 +57,11 @@ renderer.domElement.addEventListener('pointerdown',e=>{if(e.pointerType!=='mouse
 renderer.domElement.addEventListener('pointermove',e=>{if(!mouseLook||mouseLook.id!==e.pointerId)return;const dx=e.clientX-mouseLook.x,dy=e.clientY-mouseLook.y;camera.rotation.order='YXZ';camera.rotation.y-=dx*.0035;camera.rotation.x=THREE.MathUtils.clamp(camera.rotation.x-dy*.0025,-1,1);mouseLook.x=e.clientX;mouseLook.y=e.clientY;});
 const stopMouseLook=e=>{if(mouseLook&&mouseLook.id===e.pointerId){mouseLook=null;renderer.domElement.style.cursor='grab';}};
 renderer.domElement.addEventListener('pointerup',stopMouseLook);renderer.domElement.addEventListener('pointercancel',stopMouseLook);
+// Mouse wheel moves the camera forward/backward without hiding the cursor.
+renderer.domElement.addEventListener('wheel',e=>{e.preventDefault();const dir=new THREE.Vector3();camera.getWorldDirection(dir);dir.y=0;dir.normalize();const amount=Math.min(Math.abs(e.deltaY)*0.018,3.2)*(e.deltaY>0?1:-1);camera.position.addScaledVector(dir,amount);camera.position.y=2.0;camera.position.x=THREE.MathUtils.clamp(camera.position.x,-24,24);camera.position.z=THREE.MathUtils.clamp(camera.position.z,-43,22);},{passive:false});
 const touchMode = window.matchMedia('(pointer: coarse)').matches || ('ontouchstart' in window) || innerWidth <= 800;
 const joystickVector = {x:0,y:0};
 if (touchMode) {
-  document.getElementById('tip').textContent = 'Use the joystick to move · Drag the garden view to look around';
   document.getElementById('welcomeHelp').innerHTML = '<b>Explore:</b> Use the on-screen joystick to walk. Drag across the garden view to look around.';
   renderer.domElement.style.touchAction = 'none';
   const pad=document.getElementById('joystick'), knob=document.getElementById('joystickKnob');
