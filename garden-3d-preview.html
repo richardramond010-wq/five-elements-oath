@@ -1,13 +1,32 @@
 <!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#173b2a"><title>SJC Hope Garden | A Drop from Heaven, A Blossom of Hope</title>
 <style>
-:root{--gold:#f1d69a;--ink:#10251d;--glass:rgba(10,30,24,.78)}*{box-sizing:border-box}html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#b9d9d4;color:#fff7e8;font-family:Georgia,serif}#scene{position:fixed;inset:0}canvas{display:block}.top{position:fixed;z-index:5;top:16px;left:20px;right:20px;display:flex;justify-content:space-between;align-items:flex-start;gap:12px;pointer-events:none}.brand{font-size:clamp(25px,3vw,42px);color:#fff0c5;text-shadow:0 2px 14px #173b2a,0 1px 3px #000}.tag{font-size:13px;color:#fff9e8;text-shadow:0 2px 6px #173b2a}.panel{pointer-events:auto;background:var(--glass);border:1px solid #e4c98b88;border-radius:13px;padding:10px 14px;backdrop-filter:blur(9px);font:13px Arial,sans-serif;box-shadow:0 8px 28px #10251d33}.count{font:bold 26px Georgia;color:var(--gold)}.controls{position:fixed;z-index:5;bottom:18px;left:50%;transform:translateX(-50%);display:flex;gap:8px;align-items:center;flex-wrap:wrap;justify-content:center;width:min(96%,850px)}button{border:1px solid #e3c88d;background:#173b2a;color:#fff6df;border-radius:9px;padding:11px 15px;cursor:pointer;font-weight:700;box-shadow:0 3px 12px #10251d44}button:hover{background:#285b3d}.help{font:12px Arial,sans-serif;color:#fff8e9;background:var(--glass);border:1px solid #e3c88d66;padding:9px 13px;border-radius:9px}.overlay{position:fixed;inset:0;z-index:10;display:grid;place-items:center;background:linear-gradient(#071d19a8,#071d19c9);padding:20px}.welcome{max-width:560px;text-align:center;background:#102a20f2;border:1px solid #e3c88d99;border-radius:20px;padding:26px;box-shadow:0 20px 80px #0008}.welcome h1{font-size:clamp(27px,4vw,38px);color:var(--gold);margin:0 0 8px}.welcome p{font:14px/1.6 Arial,sans-serif;color:#eee7d6}.welcome button{margin-top:10px}.small{font:11px Arial,sans-serif;color:#cbd7cd}.tip{position:fixed;z-index:5;bottom:82px;left:50%;transform:translateX(-50%);font:12px Arial,sans-serif;color:#fff8e9;background:var(--glass);padding:8px 12px;border-radius:9px;white-space:nowrap}.notice{position:fixed;z-index:6;left:50%;top:84px;transform:translateX(-50%);font:12px Arial,sans-serif;background:#102a20dd;color:#fff5dc;padding:8px 12px;border-radius:9px;display:none}.legend{position:fixed;z-index:4;left:18px;bottom:18px;font:11px Arial,sans-serif;background:#102a20b8;padding:8px 10px;border-radius:8px;color:#fff4d7}.name-label{font:12px Arial,sans-serif}@media(max-width:700px){.top{top:8px;left:10px;right:10px;gap:6px}.brand{font-size:25px}.tag{font-size:11px}.panel{padding:7px 9px;font-size:11px;max-width:45vw}.count{font-size:22px}.controls{bottom:8px;width:calc(100% - 16px);gap:6px}.controls button{flex:1 1 42%;min-height:42px;padding:9px 8px;font-size:12px}.tip{display:none}.legend{left:8px;bottom:112px;font-size:10px}.welcome{padding:18px;max-height:90svh;overflow:auto}.welcome p{font-size:13px}}
+:root{--gold:#f1d69a;--ink:#10251d;--glass:rgba(10,30,24,.78)}*{box-sizing:border-box}html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#b9d9d4;color:#fff7e8;font-family:Georgia,serif}#scene{position:fixed;inset:0}canvas{display:block}.top{position:fixed;z-index:5;top:16px;left:20px;right:20px;display:flex;justify-content:space-between;align-items:flex-start;gap:12px;pointer-events:none}.brand{font-size:clamp(25px,3vw,42px);color:#fff0c5;text-shadow:0 2px 14px #173b2a,0 1px 3px #000}.tag{font-size:13px;color:#fff9e8;text-shadow:0 2px 6px #173b2a}.panel{pointer-events:auto;background:var(--glass);border:1px solid #e4c98b88;border-radius:13px;padding:10px 14px;backdrop-filter:blur(9px);font:13px Arial,sans-serif;box-shadow:0 8px 28px #10251d33}.count{font:bold 26px Georgia;color:var(--gold)}.controls{position:fixed;z-index:5;bottom:18px;left:50%;transform:translateX(-50%);display:flex;gap:8px;align-items:center;flex-wrap:wrap;justify-content:center;width:min(96%,850px)}button{border:1px solid #e3c88d;background:#173b2a;color:#fff6df;border-radius:9px;padding:11px 15px;cursor:pointer;font-weight:700;box-shadow:0 3px 12px #10251d44}button:hover{background:#285b3d}.help{font:12px Arial,sans-serif;color:#fff8e9;background:var(--glass);border:1px solid #e3c88d66;padding:9px 13px;border-radius:9px}.overlay{position:fixed;inset:0;z-index:10;display:grid;place-items:center;background:linear-gradient(#071d19a8,#071d19c9);padding:20px}.welcome{max-width:560px;text-align:center;background:#102a20f2;border:1px solid #e3c88d99;border-radius:20px;padding:26px;box-shadow:0 20px 80px #0008}.welcome h1{font-size:clamp(27px,4vw,38px);color:var(--gold);margin:0 0 8px}.welcome p{font:14px/1.6 Arial,sans-serif;color:#eee7d6}.welcome button{margin-top:10px}.small{font:11px Arial,sans-serif;color:#cbd7cd}.tip{position:fixed;z-index:5;bottom:82px;left:50%;transform:translateX(-50%);font:12px Arial,sans-serif;color:#fff8e9;background:var(--glass);padding:8px 12px;border-radius:9px;white-space:nowrap}.notice{position:fixed;z-index:6;left:50%;top:84px;transform:translateX(-50%);font:12px Arial,sans-serif;background:#102a20dd;color:#fff5dc;padding:8px 12px;border-radius:9px;display:none}.legend{position:fixed;z-index:4;left:18px;bottom:18px;font:11px Arial,sans-serif;background:#102a20b8;padding:8px 10px;border-radius:8px;color:#fff4d7}.name-label{font:12px Arial,sans-serif}
+
+@media (pointer:coarse), (max-width:800px){
+  .top{top:max(10px,env(safe-area-inset-top));left:12px;right:12px;gap:8px}
+  .brand{font-size:clamp(21px,6vw,30px)}
+  .tag{font-size:11px;max-width:58vw}
+  .panel{padding:7px 9px;font-size:11px}
+  .count{font-size:22px}
+  .controls{bottom:max(14px,env(safe-area-inset-bottom));left:auto;right:12px;transform:none;width:auto;max-width:48%;flex-direction:column;align-items:stretch}
+  .controls button{font-size:12px;padding:10px 11px;white-space:nowrap}
+  .tip{bottom:155px;left:12px;right:12px;transform:none;text-align:center;white-space:normal;font-size:11px}
+  .legend{left:12px;bottom:145px;font-size:10px;max-width:48%}
+  .welcome{padding:20px;max-width:94vw;max-height:88dvh;overflow:auto}
+  .welcome p{font-size:13px}
+}
+@media (max-width:420px){
+  .panel{max-width:125px}
+  .controls{max-width:43%}
+}
+
 </style></head><body><div id="scene"></div>
 <div class="top"><div><div class="brand">SJC Hope Garden</div><div class="tag">A Drop from Heaven, A Blossom of Hope</div></div><div class="panel">Promises planted<br><span class="count" id="count">—</span><div class="small" id="state">Connecting to garden…</div></div></div>
-<div class="tip">W A S D / arrow keys to walk · Mouse to look · Esc to release mouse</div><div class="legend">A garden of promises · Each flower represents a participant</div>
+<div class="tip" id="tip">W A S D / arrow keys to walk · Mouse to look · Esc to release mouse</div><div class="legend">A garden of promises · Each flower represents a participant</div>
 <div class="controls"><button id="walk">Enter garden</button><button id="home">Return to starting view</button><button id="full">Projector mode</button></div>
 <div class="notice" id="notice"></div>
-<div class="overlay" id="welcome"><div class="welcome"><h1>Welcome to SJC Hope Garden</h1><p>Enter a peaceful garden where every promise becomes a living bloom. The 3D Nativity scene stands at the heart of the garden, surrounded by the flowers of hope.</p><p><b>Explore:</b> Use W A S D or the arrow keys to walk. Move your mouse to look around. Press Esc to release the mouse.</p><button id="start">Enter the garden</button><p class="small">Preview version · Participant records are read-only · No registration or database data is changed</p></div></div>
+<div class="overlay" id="welcome"><div class="welcome"><h1>Welcome to SJC Hope Garden</h1><p>Enter a peaceful garden where every promise becomes a living bloom. The 3D Nativity scene stands at the heart of the garden, surrounded by the flowers of hope.</p><p id="welcomeHelp"><b>Explore:</b> Use W A S D or the arrow keys to walk. Move your mouse to look around. Press Esc to release the mouse.</p><button id="start">Enter the garden</button><p class="small">Explore the garden · Participant records are displayed from the garden database</p></div></div>
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js"}}</script>
 <script type="module">
 import * as THREE from 'three';
@@ -20,6 +39,42 @@ const renderer=new THREE.WebGLRenderer({antialias:false,alpha:false,powerPrefere
 const scene=new THREE.Scene();scene.background=new THREE.Color(0xb5d6d0);scene.fog=new THREE.Fog(0xb5d6d0,42,115);
 const camera=new THREE.PerspectiveCamera(62,innerWidth/innerHeight,.1,180);camera.position.set(0,2.0,17);
 const controls=new PointerLockControls(camera,renderer.domElement);scene.add(camera);
+const touchMode = window.matchMedia('(pointer: coarse)').matches || ('ontouchstart' in window) || innerWidth <= 800;
+if (touchMode) {
+  document.getElementById('tip').textContent = 'Swipe left or right to turn · Swipe up to walk forward · Swipe down to walk backward';
+  document.getElementById('welcomeHelp').innerHTML = '<b>Explore:</b> Swipe left or right to turn your view. Swipe up to walk forward and down to walk backward. No on-screen movement controls are needed.';
+  renderer.domElement.style.touchAction = 'none';
+  let swipe = null;
+  const minSwipe = 18;
+  renderer.domElement.addEventListener('pointerdown', e => {
+    if (e.pointerType !== 'touch') return;
+    e.preventDefault();
+    swipe = { id:e.pointerId, x:e.clientX, y:e.clientY, lastX:e.clientX, lastY:e.clientY };
+    try { renderer.domElement.setPointerCapture(e.pointerId); } catch (_) {}
+  }, {passive:false});
+  renderer.domElement.addEventListener('pointerup', e => {
+    if (!swipe || e.pointerId !== swipe.id) return;
+    e.preventDefault();
+    const dx=e.clientX-swipe.x, dy=e.clientY-swipe.y;
+    if (Math.abs(dx) >= Math.abs(dy) && Math.abs(dx) >= minSwipe) {
+      camera.rotation.order='YXZ';
+      camera.rotation.y -= dx * 0.006;
+    } else if (Math.abs(dy) >= minSwipe) {
+      const forward = new THREE.Vector3();
+      camera.getWorldDirection(forward); forward.y=0; forward.normalize();
+      const distance = Math.min(8, Math.max(1.5, Math.abs(dy)*0.035));
+      camera.position.addScaledVector(forward, dy < 0 ? distance : -distance);
+    }
+    camera.position.y=2.0;
+    camera.position.x=THREE.MathUtils.clamp(camera.position.x,-24,24);
+    camera.position.z=THREE.MathUtils.clamp(camera.position.z,-43,22);
+    swipe=null;
+  }, {passive:false});
+  const cancelSwipe=e=>{ if(swipe && e.pointerId===swipe.id) swipe=null; };
+  renderer.domElement.addEventListener('pointercancel',cancelSwipe);
+  renderer.domElement.addEventListener('lostpointercapture',cancelSwipe);
+  renderer.domElement.addEventListener('contextmenu',e=>e.preventDefault());
+}
 scene.add(new THREE.HemisphereLight(0xeaf7f3,0x536d3e,2.0));const sun=new THREE.DirectionalLight(0xffe6b7,2.0);sun.position.set(-18,28,14);scene.add(sun);
 const material=(c,r=.85)=>new THREE.MeshStandardMaterial({color:c,roughness:r});
 // Rolling green meadow with a winding stone-edged path.
@@ -30,18 +85,109 @@ const mountain=new THREE.Mesh(new THREE.ConeGeometry(13,22,8),mountainMat);
 mountain.position.set(-24,10.9,-58); mountain.rotation.y=.16; scene.add(mountain);
 const snowCap=new THREE.Mesh(new THREE.ConeGeometry(4.1,6.1,8),snowMat);
 snowCap.position.set(-24,19.1,-58); snowCap.rotation.y=.16; scene.add(snowCap);
-// A winding stream on the right side of the garden, with a shallow bed, banks and reflective water.
-const streamCurve=new THREE.CatmullRomCurve3([
- new THREE.Vector3(15,-.035,-47),new THREE.Vector3(12,-.025,-35),new THREE.Vector3(16,-.02,-24),
- new THREE.Vector3(11,-.015,-12),new THREE.Vector3(14,-.01,1),new THREE.Vector3(9,-.015,15),new THREE.Vector3(12,-.02,29)
-]);
-function ribbonGeometry(curve,width,segments){const verts=[],inds=[];for(let i=0;i<=segments;i++){const t=i/segments,pt=curve.getPoint(t),tan=curve.getTangent(t);const side=new THREE.Vector3(-tan.z,0,tan.x).normalize();for(const sign of [-1,1]){const v=pt.clone().addScaledVector(side,width*.5*sign);verts.push(v.x,v.y,v.z);}if(i<segments){const a=i*2;inds.push(a,a+1,a+2,a+1,a+3,a+2);}}const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(verts,3));g.setIndex(inds);g.computeVertexNormals();return g;}
-const bankMat=material(0x806d4a), waterMat=new THREE.MeshPhysicalMaterial({color:0x56b9c7,roughness:.2,metalness:.08,transparent:true,opacity:.88,side:THREE.DoubleSide});
-const streamBank=new THREE.Mesh(ribbonGeometry(streamCurve,4.2,100),bankMat);streamBank.position.y=-.045;scene.add(streamBank);
-const stream=new THREE.Mesh(ribbonGeometry(streamCurve,2.75,100),waterMat);stream.position.y=.005;scene.add(stream);
-// Small stepping stones along the near bank.
-for(let i=0;i<13;i++){const t=.18+i*.052,pt=streamCurve.getPoint(t);const stone=new THREE.Mesh(new THREE.DodecahedronGeometry(.38+(i%3)*.12,0),material(0x9c9a83));stone.position.set(pt.x-2.1,.02,pt.z);stone.scale.y=.35;scene.add(stone);}
+// One continuous, naturally winding stream with an even width and gently animated water.
+const streamCurve = new THREE.CatmullRomCurve3([
+  new THREE.Vector3(15, -.035, -48),
+  new THREE.Vector3(13.2, -.035, -40),
+  new THREE.Vector3(11.8, -.035, -32),
+  new THREE.Vector3(12.8, -.035, -24),
+  new THREE.Vector3(15.0, -.035, -16),
+  new THREE.Vector3(14.2, -.035, -8),
+  new THREE.Vector3(11.4, -.035, 0),
+  new THREE.Vector3(9.8, -.035, 8),
+  new THREE.Vector3(10.8, -.035, 16),
+  new THREE.Vector3(13.5, -.035, 24),
+  new THREE.Vector3(14.2, -.035, 32)
+], false, "centripetal", 0.35);
 
+function ribbonGeometry(curve, width, segments) {
+  const verts = [], inds = [], uvs = [];
+  for (let i = 0; i <= segments; i++) {
+    const t = i / segments;
+    const pt = curve.getPoint(t);
+    const tangent = curve.getTangent(t).setY(0).normalize();
+    const side = new THREE.Vector3(-tangent.z, 0, tangent.x).normalize();
+    for (const sign of [-1, 1]) {
+      const v = pt.clone().addScaledVector(side, width * 0.5 * sign);
+      verts.push(v.x, v.y, v.z);
+      uvs.push(sign < 0 ? 0 : 1, t * 12);
+    }
+    if (i < segments) {
+      const a = i * 2;
+      inds.push(a, a + 1, a + 2, a + 1, a + 3, a + 2);
+    }
+  }
+  const g = new THREE.BufferGeometry();
+  g.setAttribute("position", new THREE.Float32BufferAttribute(verts, 3));
+  g.setAttribute("uv", new THREE.Float32BufferAttribute(uvs, 2));
+  g.setIndex(inds);
+  g.computeVertexNormals();
+  return g;
+}
+
+const bankMat = material(0x806d4a);
+const streamBank = new THREE.Mesh(ribbonGeometry(streamCurve, 4.5, 240), bankMat);
+streamBank.position.y = -.055;
+scene.add(streamBank);
+
+// A calm blue-green surface with continuous directional ripples.
+// The UV flow is animated in the render loop, so the water never jumps or breaks.
+const waterUniforms = { uTime: { value: 0 } };
+const waterMat = new THREE.ShaderMaterial({
+  uniforms: waterUniforms,
+  transparent: true,
+  side: THREE.DoubleSide,
+  vertexShader: `
+    varying vec2 vUv;
+    varying vec3 vWorld;
+    uniform float uTime;
+    void main() {
+      vUv = uv;
+      vec3 p = position;
+      p.y += 0.018 * sin(uv.y * 18.0 - uTime * 1.25)
+           + 0.008 * sin(uv.y * 31.0 - uTime * 1.8 + uv.x * 5.0);
+      vec4 worldPos = modelMatrix * vec4(p, 1.0);
+      vWorld = worldPos.xyz;
+      gl_Position = projectionMatrix * viewMatrix * worldPos;
+    }
+  `,
+  fragmentShader: `
+    varying vec2 vUv;
+    varying vec3 vWorld;
+    uniform float uTime;
+    void main() {
+      float flow = vUv.y * 12.0 - uTime * 1.25;
+      float ripple = 0.5 + 0.5 * sin(flow * 5.0 + sin(vUv.x * 8.0 + uTime * 0.25));
+      float glint = pow(max(0.0, sin(flow * 2.0 + vUv.x * 9.0)), 12.0);
+      vec3 deep = vec3(0.035, 0.30, 0.39);
+      vec3 light = vec3(0.20, 0.68, 0.73);
+      vec3 color = mix(deep, light, 0.30 + ripple * 0.28);
+      color += vec3(0.42, 0.58, 0.48) * glint * 0.42;
+      float edgeFade = smoothstep(0.0, 0.10, vUv.x) * (1.0 - smoothstep(0.90, 1.0, vUv.x));
+      gl_FragColor = vec4(color, 0.82 * (0.72 + edgeFade * 0.28));
+    }
+  `
+});
+const stream = new THREE.Mesh(ribbonGeometry(streamCurve, 2.65, 360), waterMat);
+stream.position.y = .018;
+scene.add(stream);
+
+// Soft pale stones placed beside the stream at regular intervals.
+for (let i = 0; i < 15; i++) {
+  const t = .12 + i * .054;
+  const pt = streamCurve.getPoint(t);
+  const tangent = streamCurve.getTangent(t).setY(0).normalize();
+  const side = new THREE.Vector3(-tangent.z, 0, tangent.x).normalize();
+  const bankSide = i % 2 === 0 ? -1 : 1;
+  const stone = new THREE.Mesh(
+    new THREE.DodecahedronGeometry(.34 + (i % 3) * .07, 1),
+    material(0xaaa58f)
+  );
+  stone.position.copy(pt).addScaledVector(side, bankSide * 2.35);
+  stone.position.y = .035;
+  stone.scale.y = .32;
+  scene.add(stone);
+}
 const moundMat=[material(0x58894b),material(0x4f8045),material(0x63934e)];for(let i=0;i<34;i++){let m=new THREE.Mesh(new THREE.SphereGeometry(1,12,8),moundMat[i%3]);m.scale.set(3+Math.random()*5,.22+Math.random()*.35,2+Math.random()*4);m.position.set((Math.random()-.5)*52,-.18,(Math.random()-.5)*48-8);scene.add(m);}
 // A soft, curved path leads to the original Holy Family artwork. The artwork file is not edited.
 const pathMat=material(0xcab58c);for(let i=0;i<12;i++){const slab=new THREE.Mesh(new THREE.BoxGeometry(2.2,.08,1.35),pathMat);slab.position.set(Math.sin(i*.28)*1.0,.02,12-i*3.1);slab.rotation.y=Math.sin(i*.28)*-.12;scene.add(slab);}
@@ -111,9 +257,8 @@ let plants=[];function placePlants(rows){plants.forEach(p=>scene.remove(p));plan
 async function loadRecords(){try{const u=SUPABASE_URL+'/rest/v1/promise_garden?select=id,display_name,planted_at&order=planted_at.asc';const res=await fetch(u,{headers:{apikey:SUPABASE_KEY,Authorization:'Bearer '+SUPABASE_KEY}});if(!res.ok)throw new Error('Supabase returned '+res.status);const rows=await res.json();placePlants(rows);}catch(err){document.getElementById('state').textContent='Could not load live records';placePlants([{display_name:'Hope Guardian 1'},{display_name:'Hope Guardian 2'},{display_name:'Hope Guardian 3'}]);console.warn(err);}}
 loadRecords();
 const keys={};addEventListener('keydown',e=>keys[e.code]=true);addEventListener('keyup',e=>keys[e.code]=false);const clock=new THREE.Clock();
-function animate(){requestAnimationFrame(animate);const dt=Math.min(clock.getDelta(),.04);if(controls.isLocked){const speed=6.2;const f=(keys.KeyW||keys.ArrowUp?1:0)-(keys.KeyS||keys.ArrowDown?1:0);const s=(keys.KeyD||keys.ArrowRight?1:0)-(keys.KeyA||keys.ArrowLeft?1:0);controls.moveForward(f*speed*dt);controls.moveRight(s*speed*dt);camera.position.y=2.0;camera.position.x=THREE.MathUtils.clamp(camera.position.x,-24,24);camera.position.z=THREE.MathUtils.clamp(camera.position.z,-43,22);}const t=performance.now()*.0005;if(nativityModel){nativityModel.rotation.y=Math.sin(t*.35)*.025;}plants.forEach((p,i)=>{p.userData.bloom.rotation.z=Math.sin(t+i*.7)*.035;p.userData.label.quaternion.copy(camera.quaternion);});wildlife.forEach((w,i)=>{const q=w.group; if(w.kind==='bird'){q.position.y=w.baseY+Math.sin(t*4+w.phase)*.35;q.position.x+=Math.sin(t*1.5+w.phase)*.002;q.rotation.z=Math.sin(t*5+w.phase)*.12;}else if(w.kind==='butterfly'){q.position.y=w.baseY+Math.sin(t*5+w.phase)*.28;q.position.x+=Math.sin(t*2+w.phase)*.004;q.rotation.y=Math.sin(t*3+w.phase)*.35;}else if(w.kind==='rabbit'){q.position.y=Math.max(0,Math.sin(t*1.4+w.phase)*.08);q.rotation.y=Math.sin(t*.7+w.phase)*.08;}else{q.rotation.y=Math.sin(t*.5+w.phase)*.08;}});renderer.render(scene,camera);}animate();
-function enter(){controls.lock();document.getElementById('welcome').style.display='none';}document.getElementById('start').onclick=enter;document.getElementById('walk').onclick=enter;controls.addEventListener('unlock',()=>{document.getElementById('welcome').style.display='grid';});
+function animate(){requestAnimationFrame(animate);const dt=Math.min(clock.getDelta(),.04);if(controls.isLocked || !touchMode){const speed=6.2;const f=(keys.KeyW||keys.ArrowUp?1:0)-(keys.KeyS||keys.ArrowDown?1:0);const side=(keys.KeyD||keys.ArrowRight?1:0)-(keys.KeyA||keys.ArrowLeft?1:0);if(f)controls.moveForward(f*speed*dt);if(side)controls.moveRight(side*speed*dt);camera.position.y=2.0;camera.position.x=THREE.MathUtils.clamp(camera.position.x,-24,24);camera.position.z=THREE.MathUtils.clamp(camera.position.z,-43,22);}const t=performance.now()*.0005;waterUniforms.uTime.value += dt;if(nativityModel){nativityModel.rotation.y=Math.sin(t*.35)*.025;}plants.forEach((p,i)=>{p.userData.bloom.rotation.z=Math.sin(t+i*.7)*.035;p.userData.label.quaternion.copy(camera.quaternion);});wildlife.forEach((w,i)=>{const q=w.group; if(w.kind==='bird'){q.position.y=w.baseY+Math.sin(t*4+w.phase)*.35;q.position.x+=Math.sin(t*1.5+w.phase)*.002;q.rotation.z=Math.sin(t*5+w.phase)*.12;}else if(w.kind==='butterfly'){q.position.y=w.baseY+Math.sin(t*5+w.phase)*.28;q.position.x+=Math.sin(t*2+w.phase)*.004;q.rotation.y=Math.sin(t*3+w.phase)*.35;}else if(w.kind==='rabbit'){q.position.y=Math.max(0,Math.sin(t*1.4+w.phase)*.08);q.rotation.y=Math.sin(t*.7+w.phase)*.08;}else{q.rotation.y=Math.sin(t*.5+w.phase)*.08;}});renderer.render(scene,camera);}animate();
+function enter(){document.getElementById('welcome').style.display='none';if(!touchMode)controls.lock();}document.getElementById('start').onclick=enter;document.getElementById('walk').onclick=enter;controls.addEventListener('unlock',()=>{if(!touchMode)document.getElementById('welcome').style.display='grid';});
 document.getElementById('home').onclick=()=>{camera.position.set(0,2,17);camera.rotation.set(0,0,0);};document.getElementById('full').onclick=()=>{if(!document.fullscreenElement)document.documentElement.requestFullscreen?.();else document.exitFullscreen?.();};
-
-addEventListener('resize',()=>{camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();renderer.setSize(innerWidth,innerHeight);});
+addEventListener('resize',()=>{const w=window.visualViewport?.width||innerWidth;const h=window.visualViewport?.height||innerHeight;camera.aspect=w/h;camera.updateProjectionMatrix();renderer.setPixelRatio(Math.min(devicePixelRatio,touchMode?1.15:1.35));renderer.setSize(w,h);});
 </script></body></html>
