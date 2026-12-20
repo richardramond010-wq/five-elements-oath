@@ -333,13 +333,13 @@
       // Prominent premium name ribbon directly beneath “My beloved Child,”.
       // The approved Christmas artwork and its original wording remain unchanged.
       const centerX = 875;
-      const ribbonY = 220;
-      const ribbonH = 58;
+      const ribbonY = 194;
+      const ribbonH = 40;
       cardCtx.save();
 
-      const nameFont = safeName.length > 34 ? 30 : safeName.length > 25 ? 34 : safeName.length > 17 ? 38 : 42;
+      const nameFont = safeName.length > 34 ? 22 : safeName.length > 25 ? 24 : safeName.length > 17 ? 27 : 30;
       cardCtx.font = `bold ${nameFont}px Georgia, serif`;
-      const ribbonWidth = Math.min(790, Math.max(390, cardCtx.measureText(safeName).width + 112));
+      const ribbonWidth = Math.min(650, Math.max(340, cardCtx.measureText(safeName).width + 92));
       const ribbonX = centerX - ribbonWidth / 2;
 
       cardCtx.shadowColor = 'rgba(58, 20, 5, 0.38)';
@@ -351,7 +351,7 @@
       ribbonGradient.addColorStop(1, '#4e1014');
       cardCtx.fillStyle = ribbonGradient;
       cardCtx.strokeStyle = '#f2d17a';
-      cardCtx.lineWidth = 4;
+      cardCtx.lineWidth = 3;
 
       // Decorative ribbon tails.
       cardCtx.beginPath();
@@ -402,7 +402,7 @@
       cardCtx.fillText(safeName, centerX, ribbonY + ribbonH / 2 + 1, ribbonWidth - 48);
 
       cardCtx.fillStyle = '#ffe9a6';
-      cardCtx.font = 'bold 20px Georgia, serif';
+      cardCtx.font = 'bold 15px Georgia, serif';
       cardCtx.fillText('✦', ribbonX + 25, ribbonY + ribbonH / 2 + 1);
       cardCtx.fillText('✦', ribbonX + ribbonWidth - 25, ribbonY + ribbonH / 2 + 1);
       cardCtx.restore();
