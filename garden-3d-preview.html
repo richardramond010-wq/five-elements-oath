@@ -289,7 +289,52 @@ const centre=new THREE.Mesh(new THREE.SphereGeometry(.115*scale,12,8),material(0
 const label=makeLabel(name);label.position.set(0,h+.48*scale,0);label.scale.set(1.8*scale,.42*scale,1);group.add(label);group.userData={name,bloom,label};return group;}
 function makeLabel(name){const c=document.createElement('canvas');c.width=512;c.height=128;const ctx=c.getContext('2d');ctx.fillStyle='rgba(20,48,32,.88)';ctx.strokeStyle='#e7ce91';ctx.lineWidth=5;roundRect(ctx,8,8,496,112,24);ctx.fill();ctx.stroke();ctx.fillStyle='#fff1c8';ctx.font='bold 38px Georgia';ctx.textAlign='center';let text=String(name||'Hope Guardian');if(text.length>24)text=text.slice(0,22)+'…';ctx.fillText(text,256,79);const texture=new THREE.CanvasTexture(c);texture.colorSpace=THREE.SRGBColorSpace;const sprite=new THREE.Sprite(new THREE.SpriteMaterial({map:texture,transparent:true,depthWrite:false}));return sprite;}
 function roundRect(ctx,x,y,w,h,r){ctx.beginPath();ctx.moveTo(x+r,y);ctx.arcTo(x+w,y,x+w,y+h,r);ctx.arcTo(x+w,y+h,x,y+h,r);ctx.arcTo(x,y+h,x,y,r);ctx.arcTo(x,y,x+w,y,r);ctx.closePath();}
-let plants=[];function placePlants(rows){plants.forEach(p=>scene.remove(p));plants=[];const total=rows.length;rows.forEach((r,i)=>{const angle=i*2.399963;const radius=5.5+Math.sqrt(i+1)*.58;const x=Math.cos(angle)*Math.min(radius,20);const z=5-Math.sin(angle)*Math.min(radius,20);const p=makePlant(r.display_name||'Hope Guardian',i,total>300?.72:total>120?.82:1);p.position.set(x,0,z);p.userData.record=r;scene.add(p);plants.push(p);});document.getElementById('count').textContent=total.toLocaleString();document.getElementById('state').textContent='Live data · '+total+' plants';}
+let plants=[];
+// Spread participant flowers throughout the meadow using a deterministic low-discrepancy layout.
+// The central approach to the Nativity and the stream bank are kept clear.
+function halton(index, base){let f=1, result=0;while(index>0){f/=base;result+=f*(index%base);index=Math.floor(index/base);}return result;}
+function isClearPlantSpot(x,z,placed,minGap){
+  // Keep the Nativity display and its immediate viewing area open.
+  if(Math.hypot(x, z+24)<8.2) return false;
+  // Preserve the winding stone path leading to the Nativity.
+  if(z>-25 && z<14 && Math.abs(x-Math.sin((12-z)/3.1*.28))<2.3) return false;
+  // Keep the stream and its banks unobstructed on the eastern side.
+  if(x>8.0 && x<17.2) return false;
+  // Leave a little room around the entrance and the starting viewpoint.
+  if(Math.abs(x)<2.5 && z>12) return false;
+  for(const q of placed){if((x-q.x)**2+(z-q.z)**2<minGap*minGap)return false;}
+  return true;
+}
+function placePlants(rows){
+  plants.forEach(p=>scene.remove(p));plants=[];
+  const total=rows.length, placed=[];
+  const minGap=total>500?1.05:total>250?1.35:total>100?1.7:2.15;
+  rows.forEach((r,i)=>{
+    let spot=null;
+    // Halton points cover the whole garden evenly without a visible grid or tight spiral.
+    for(let attempt=0;attempt<1800;attempt++){
+      const n=i*1800+attempt+1;
+      const x=-23+halton(n,2)*46;
+      const z=-41+halton(n,3)*59;
+      if(isClearPlantSpot(x,z,placed,minGap)){spot={x,z};break;}
+    }
+    // Dense gardens can use slightly closer spacing while still avoiding the main features.
+    if(!spot){
+      for(let attempt=0;attempt<4000;attempt++){
+        const n=i*4000+attempt+700001;
+        const x=-23+halton(n,2)*46, z=-41+halton(n,3)*59;
+        if(isClearPlantSpot(x,z,placed,minGap*.68)){spot={x,z};break;}
+      }
+    }
+    if(!spot) spot={x:-20+(i%8)*5.5,z:-36+Math.floor(i/8)*2.2};
+    placed.push(spot);
+    const scale=total>500?.62:total>250?.70:total>100?.80:1;
+    const plant=makePlant(r.display_name||'Hope Guardian',i,scale);
+    plant.position.set(spot.x,0,spot.z);plant.userData.record=r;scene.add(plant);plants.push(plant);
+  });
+  document.getElementById('count').textContent=total.toLocaleString();
+  document.getElementById('state').textContent='Live data · '+total+' plants';
+}
 async function loadRecords(){try{const u=SUPABASE_URL+'/rest/v1/promise_garden?select=id,display_name,planted_at&order=planted_at.asc';const res=await fetch(u,{headers:{apikey:SUPABASE_KEY,Authorization:'Bearer '+SUPABASE_KEY}});if(!res.ok)throw new Error('Supabase returned '+res.status);const rows=await res.json();placePlants(rows);}catch(err){document.getElementById('state').textContent='Could not load live records';placePlants([{display_name:'Hope Guardian 1'},{display_name:'Hope Guardian 2'},{display_name:'Hope Guardian 3'}]);console.warn(err);}}
 loadRecords();
 const searchInput=document.getElementById('nameSearch');
