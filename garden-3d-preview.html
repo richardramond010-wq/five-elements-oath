@@ -1,14 +1,15 @@
 <!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#173b2a"><title>SJC Hope Garden | A Drop from Heaven, A Blossom of Hope</title>
 <style>
-:root{--gold:#f1d69a;--ink:#10251d;--glass:rgba(10,30,24,.78)}*{box-sizing:border-box}html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#b9d9d4;color:#fff7e8;font-family:Georgia,serif}#scene{position:fixed;inset:0}canvas{display:block}.top{position:fixed;z-index:5;top:16px;left:20px;right:20px;display:flex;justify-content:space-between;align-items:flex-start;gap:12px;pointer-events:none}.brand{font-size:clamp(25px,3vw,42px);color:#fff0c5;text-shadow:0 2px 14px #173b2a,0 1px 3px #000}.tag{font-size:13px;color:#fff9e8;text-shadow:0 2px 6px #173b2a}.panel{pointer-events:auto;background:var(--glass);border:1px solid #e4c98b88;border-radius:13px;padding:10px 14px;backdrop-filter:blur(9px);font:13px Arial,sans-serif;box-shadow:0 8px 28px #10251d33}.count{font:bold 26px Georgia;color:var(--gold)}.controls{position:fixed;z-index:5;bottom:18px;left:50%;transform:translateX(-50%);display:flex;gap:8px;align-items:center;flex-wrap:wrap;justify-content:center;width:min(96%,850px)}button{border:1px solid #e3c88d;background:#173b2a;color:#fff6df;border-radius:9px;padding:11px 15px;cursor:pointer;font-weight:700;box-shadow:0 3px 12px #10251d44}button:hover{background:#285b3d}.help{font:12px Arial,sans-serif;color:#fff8e9;background:var(--glass);border:1px solid #e3c88d66;padding:9px 13px;border-radius:9px}.small{font:11px Arial,sans-serif;color:#cbd7cd}.tip{position:fixed;z-index:5;bottom:82px;left:50%;transform:translateX(-50%);font:12px Arial,sans-serif;color:#fff8e9;background:var(--glass);padding:8px 12px;border-radius:9px;white-space:nowrap}.notice{position:fixed;z-index:6;left:50%;top:84px;transform:translateX(-50%);font:12px Arial,sans-serif;background:#102a20dd;color:#fff5dc;padding:8px 12px;border-radius:9px;display:none}.legend{position:fixed;z-index:4;left:18px;bottom:18px;font:11px Arial,sans-serif;background:#102a20b8;padding:8px 10px;border-radius:8px;color:#fff4d7}.name-label{font:12px Arial,sans-serif}
+:root{--gold:#f1d69a;--ink:#10251d;--glass:rgba(10,30,24,.78)}*{box-sizing:border-box}html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#b9d9d4;color:#fff7e8;font-family:Georgia,serif}#scene{position:fixed;inset:0}canvas{display:block}.top{position:fixed;z-index:5;top:16px;left:20px;right:20px;display:flex;justify-content:space-between;align-items:flex-start;gap:12px;pointer-events:none}.brand{font-size:clamp(25px,3vw,42px);color:#fff0c5;text-shadow:0 2px 14px #173b2a,0 1px 3px #000}.tag{font-size:13px;color:#fff9e8;text-shadow:0 2px 6px #173b2a}.panel{pointer-events:auto;background:var(--glass);border:1px solid #e4c98b88;border-radius:13px;padding:10px 14px;backdrop-filter:blur(9px);font:13px Arial,sans-serif;box-shadow:0 8px 28px #10251d33}.count{font:bold 26px Georgia;color:var(--gold)}.controls{position:fixed;z-index:5;bottom:18px;left:50%;transform:translateX(-50%);display:flex;gap:8px;align-items:center;flex-wrap:wrap;justify-content:center;width:min(96%,1100px)}button{border:1px solid #e3c88d;background:#173b2a;color:#fff6df;border-radius:9px;padding:11px 15px;cursor:pointer;font-weight:700;box-shadow:0 3px 12px #10251d44}button:hover{background:#285b3d}.help{font:12px Arial,sans-serif;color:#fff8e9;background:var(--glass);border:1px solid #e3c88d66;padding:9px 13px;border-radius:9px}.small{font:11px Arial,sans-serif;color:#cbd7cd}.tip{position:fixed;z-index:5;bottom:82px;left:50%;transform:translateX(-50%);font:12px Arial,sans-serif;color:#fff8e9;background:var(--glass);padding:8px 12px;border-radius:9px;white-space:nowrap}.notice{position:fixed;z-index:6;left:50%;top:84px;transform:translateX(-50%);font:12px Arial,sans-serif;background:#102a20dd;color:#fff5dc;padding:8px 12px;border-radius:9px;display:none}.legend{position:fixed;z-index:4;left:18px;bottom:18px;font:11px Arial,sans-serif;background:#102a20b8;padding:8px 10px;border-radius:8px;color:#fff4d7}.name-label{font:12px Arial,sans-serif}
 
-#gardenSearch{top:auto!important;left:auto!important;right:18px!important;bottom:18px!important;width:230px!important;max-width:calc(100vw - 36px);padding:8px 10px!important;border-radius:12px!important;background:rgba(10,30,24,.88)!important;box-shadow:0 5px 20px #10251d55}
+#gardenSearch{position:relative!important;inset:auto!important;transform:none!important;z-index:8;width:230px;max-width:100%;min-width:0;padding:8px 10px!important;border-radius:12px!important;background:rgba(10,30,24,.92)!important;box-shadow:0 5px 20px #10251d55;box-sizing:border-box;flex:0 1 230px}
+#gardenSearch input{display:block;width:100%!important;min-width:0!important;max-width:100%!important;box-sizing:border-box!important}
 #searchResults{max-height:16vh;overflow:auto}
 @media (pointer:coarse), (max-width:800px){
   .top{top:max(10px,env(safe-area-inset-top));left:12px;right:12px;gap:8px}
   .brand{font-size:clamp(21px,6vw,30px)}
-  #gardenSearch{top:auto!important;left:50%!important;right:auto!important;bottom:176px!important;transform:translateX(-50%);width:min(150px,calc(100vw - 24px))!important;min-width:0!important;padding:7px!important;border-radius:10px!important}
+  #gardenSearch{position:relative!important;inset:auto!important;width:150px!important;max-width:100%!important;flex:0 0 150px;padding:7px!important;border-radius:10px!important}
   #gardenSearch label{font-size:12px!important;margin-bottom:4px!important}
   #gardenSearch input{padding:8px!important;font-size:14px!important}
   #searchResults{max-height:12vh!important;overflow:auto!important;margin-top:3px!important}
@@ -16,7 +17,7 @@
   .panel{padding:7px 9px;font-size:11px}
   .count{font-size:22px}
   .controls{bottom:max(14px,env(safe-area-inset-bottom));left:auto;right:12px;transform:none;width:150px;max-width:calc(100vw - 24px);flex-direction:column;align-items:stretch}
-  .controls button{display:block;width:100%;box-sizing:border-box;font-size:12px;padding:10px 8px;white-space:nowrap}
+  .controls button{display:block;width:100%;min-width:0;box-sizing:border-box;font-size:12px;padding:10px 6px;white-space:normal;line-height:1.2}
   .tip{bottom:155px;left:12px;right:12px;transform:none;text-align:center;white-space:normal;font-size:11px}
   .legend{left:12px;bottom:145px;font-size:10px;max-width:48%}
 }
@@ -31,10 +32,10 @@
 @media (pointer:coarse),(max-width:800px){#joystick{display:block}.tip{bottom:178px;left:12px;right:12px}}
 </style></head><body><div id="scene"></div>
 <div class="top"><div><div class="brand">SJC Hope Garden</div><div class="tag">A Drop from Heaven, A Blossom of Hope</div></div><div class="panel">Promises planted<br><span class="count" id="count">—</span><div class="small" id="state">Connecting to garden…</div></div></div>
-<div id="gardenSearch" style="position:fixed;z-index:8;top:105px;left:16px;width:min(310px,calc(100vw - 32px));font:13px Arial,sans-serif;background:rgba(10,30,24,.88);border:1px solid #e3c88d99;border-radius:12px;padding:10px;backdrop-filter:blur(8px);pointer-events:auto"><label for="nameSearch" style="display:block;color:#fff1c8;font-weight:bold;margin:0 0 7px">Find a participant</label><input id="nameSearch" type="search" placeholder="Search participant name…" autocomplete="off" style="width:100%;padding:11px;border-radius:8px;border:1px solid #c9b27e;background:#fffaf0;color:#173b2a;font-size:16px"><div id="searchResults" style="max-height:30vh;overflow:auto;margin-top:6px"></div></div>
+</div>
 <div id="joystick" aria-label="Virtual movement joystick"><div id="joystickKnob"></div></div>
 <div class="legend">A garden of promises · Each flower represents a participant</div>
-<div class="controls"><button id="home">Return to starting view</button><button id="full">Projector mode</button><button id="rainSound" aria-pressed="false">Rain sound: Off</button></div>
+<div class="controls"><div id="gardenSearch" style="position:fixed;z-index:8;top:105px;left:16px;width:min(310px,calc(100vw - 32px));font:13px Arial,sans-serif;background:rgba(10,30,24,.88);border:1px solid #e3c88d99;border-radius:12px;padding:10px;backdrop-filter:blur(8px);pointer-events:auto"><label for="nameSearch" style="display:block;color:#fff1c8;font-weight:bold;margin:0 0 7px">Find a participant</label><input id="nameSearch" type="search" placeholder="Search participant name…" autocomplete="off" style="width:100%;padding:11px;border-radius:8px;border:1px solid #c9b27e;background:#fffaf0;color:#173b2a;font-size:16px"><div id="searchResults" style="max-height:30vh;overflow:auto;margin-top:6px"></div><button id="home">Return to starting view</button><button id="full">Projector mode</button></div>
 <div class="notice" id="notice"></div>
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js"}}</script>
 <script type="module">
@@ -117,10 +118,24 @@ makeCloud(-5, 19, -38, 0.72);
 const growthEvents=[];
 const growthDrops=[];
 const splashRings=[];
+// The supplied recording plays automatically for each new drop. A silent first-use
+// unlock is performed on the visitor's first normal interaction (no sound toggle).
+const bloomAudio = new Audio('./falling-splashing-flowering-gentle.wav');
+bloomAudio.preload = 'auto';
+bloomAudio.volume = 0.9;
+let bloomAudioUnlocked = false;
+async function unlockBloomAudio(){
+  if(bloomAudioUnlocked) return;
+  try { bloomAudio.muted=true; await bloomAudio.play(); bloomAudio.pause(); bloomAudio.currentTime=0; bloomAudio.muted=false; bloomAudioUnlocked=true; }
+  catch(err){ bloomAudio.muted=false; console.warn('Browser is waiting for a user interaction before audio playback:',err); }
+}
+['pointerdown','touchstart','keydown'].forEach(type=>document.addEventListener(type,unlockBloomAudio,{once:true,capture:true}));
 const dropGeo=new THREE.SphereGeometry(0.16,16,12);
 const dropMat=new THREE.MeshPhysicalMaterial({color:0x9be5f4,roughness:0.08,metalness:0.02,transparent:true,opacity:0.92,clearcoat:1,clearcoatRoughness:0.05});
 const splashMat=new THREE.MeshBasicMaterial({color:0xc8f4ef,transparent:true,opacity:0.75,side:THREE.DoubleSide});
 function triggerDropToBloom(plant){
+  // Play the complete supplied recording automatically as each drop begins.
+  try { bloomAudio.pause(); bloomAudio.currentTime=0; bloomAudio.muted=false; bloomAudio.play().catch(err=>console.warn('Bloom sound playback blocked until the first page interaction:',err)); } catch(err) { console.warn(err); }
   const drop=new THREE.Mesh(dropGeo,dropMat.clone());
   drop.scale.set(0.78,1.35,0.78);
   drop.position.set(plant.position.x,15,plant.position.z);
@@ -139,7 +154,7 @@ function updateGrowthEvents(dt){
       const ease=1-Math.pow(1-t,3);
       e.drop.position.y=e.startY*(1-ease)+0.22*ease;
       e.drop.position.x=e.plant.position.x+Math.sin(t*Math.PI*2)*0.12;
-      if(t>=1){scene.remove(e.drop);e.ring.visible=true;e.phase='grow';e.elapsed=0;if(bloomSoundEnabled){bloomAudio.currentTime=0;bloomAudio.play().catch(err=>console.warn('Bloom sound playback blocked:',err));}}
+      if(t>=1){scene.remove(e.drop);e.ring.visible=true;e.phase='grow';e.elapsed=0;}
     }else{
       const t=Math.min(e.elapsed/1.9,1);
       const ease=1-Math.pow(1-t,3);
@@ -395,24 +410,20 @@ searchInput.addEventListener('focus',()=>{if(!searchInput.value)showSearchResult
 const keys={};addEventListener('keydown',e=>keys[e.code]=true);addEventListener('keyup',e=>keys[e.code]=false);const clock=new THREE.Clock();
 function animate(){requestAnimationFrame(animate);const dt=Math.min(clock.getDelta(),.04);{const speed=6.2;const f=(keys.KeyW||keys.ArrowUp?1:0)-(keys.KeyS||keys.ArrowDown?1:0)-joystickVector.y;const side=(keys.KeyD||keys.ArrowRight?1:0)-(keys.KeyA||keys.ArrowLeft?1:0)+joystickVector.x;if(touchMode){const forward=new THREE.Vector3();camera.getWorldDirection(forward);forward.y=0;forward.normalize();const right=new THREE.Vector3().crossVectors(forward,new THREE.Vector3(0,1,0)).normalize();camera.position.addScaledVector(forward,f*speed*dt);camera.position.addScaledVector(right,side*speed*dt);}else{const forward=new THREE.Vector3();camera.getWorldDirection(forward);forward.y=0;forward.normalize();const right=new THREE.Vector3().crossVectors(forward,new THREE.Vector3(0,1,0)).normalize();camera.position.addScaledVector(forward,f*speed*dt);camera.position.addScaledVector(right,side*speed*dt);}camera.position.y=2.0;camera.position.x=THREE.MathUtils.clamp(camera.position.x,-24,24);camera.position.z=THREE.MathUtils.clamp(camera.position.z,-43,22);}const t=performance.now()*.0005;cloudGroups.forEach(({cloud,baseX,drift})=>{cloud.position.x=baseX+Math.sin(t*drift)*2.2;});
 updateGrowthEvents(dt);waterUniforms.uTime.value += dt;if(nativityModel){nativityModel.rotation.y=Math.sin(t*.35)*.025;}plants.forEach((p,i)=>{p.userData.bloom.rotation.z=Math.sin(t+i*.7)*.035;p.userData.label.quaternion.copy(camera.quaternion);});wildlife.forEach((w,i)=>{const q=w.group; if(w.kind==='bird'){q.position.y=w.baseY+Math.sin(t*4+w.phase)*.35;q.position.x+=Math.sin(t*1.5+w.phase)*.002;q.rotation.z=Math.sin(t*5+w.phase)*.12;}else if(w.kind==='butterfly'){q.position.y=w.baseY+Math.sin(t*5+w.phase)*.28;q.position.x+=Math.sin(t*2+w.phase)*.004;q.rotation.y=Math.sin(t*3+w.phase)*.35;}else if(w.kind==='rabbit'){q.position.y=Math.max(0,Math.sin(t*1.4+w.phase)*.08);q.rotation.y=Math.sin(t*.7+w.phase)*.08;}else{q.rotation.y=Math.sin(t*.5+w.phase)*.08;}});renderer.render(scene,camera);}animate();
-// Participant drop-to-bloom sound supplied by the project owner.
-const bloomAudio = new Audio('./falling-splashing-flowering-gentle.wav');
-bloomAudio.preload = 'auto';
-bloomAudio.volume = 0.9;
-let bloomSoundEnabled = false;
-const rainButton = document.getElementById('rainSound');
-rainButton.textContent = 'Bloom sound: Off';
-rainButton.addEventListener('click', async () => {
-  bloomSoundEnabled = !bloomSoundEnabled;
-  rainButton.setAttribute('aria-pressed', String(bloomSoundEnabled));
-  rainButton.textContent = bloomSoundEnabled ? 'Bloom sound: On' : 'Bloom sound: Off';
-  if (bloomSoundEnabled) {
-    // A brief muted play/pause unlocks audio playback after the visitor's gesture.
-    try { bloomAudio.muted = true; await bloomAudio.play(); bloomAudio.pause(); bloomAudio.currentTime = 0; bloomAudio.muted = false; }
-    catch (err) { bloomAudio.muted = false; console.warn('Audio could not be enabled:', err); }
-  }
-});
-
+function syncGardenSearch(){
+  const panel=document.getElementById('gardenSearch'), home=document.getElementById('home'), controls=document.querySelector('.controls');
+  if(!panel||!home||!controls)return;
+  const mobile=window.matchMedia('(pointer: coarse), (max-width:800px)').matches;
+  const width=Math.round(home.getBoundingClientRect().width);
+  panel.style.setProperty('width',width+'px','important');
+  panel.style.setProperty('right',mobile?'12px':'18px','important');
+  panel.style.setProperty('left','auto','important');
+  panel.style.setProperty('bottom',Math.round(window.innerHeight-controls.getBoundingClientRect().top+12)+'px','important');
+}
+requestAnimationFrame(syncGardenSearch);
+window.addEventListener('resize',()=>requestAnimationFrame(syncGardenSearch));
+window.addEventListener('orientationchange',()=>setTimeout(()=>requestAnimationFrame(syncGardenSearch),150));
+window.addEventListener('load',()=>setTimeout(syncGardenSearch,250));
 document.getElementById('home').onclick=()=>{camera.position.set(0,2,17);camera.rotation.set(0,0,0);};document.getElementById('full').onclick=()=>{if(!document.fullscreenElement)document.documentElement.requestFullscreen?.();else document.exitFullscreen?.();};
 addEventListener('resize',()=>{const w=window.visualViewport?.width||innerWidth;const h=window.visualViewport?.height||innerHeight;camera.aspect=w/h;camera.updateProjectionMatrix();renderer.setPixelRatio(Math.min(devicePixelRatio,touchMode?1.15:1.35));renderer.setSize(w,h);});
 </script></body></html>
