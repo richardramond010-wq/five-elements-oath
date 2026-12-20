@@ -106,6 +106,7 @@ function roundRect(ctx,x,y,w,h,r){ctx.beginPath();ctx.moveTo(x+r,y);ctx.arcTo(x+
 let plants=[];
 let knownGardenIds=new Set();
 let fallingDrops=[];
+let growingPlants=[];
 let bloomingPlants=[];
 let audioUnlocked=false;
 let queuedBloomSounds=0;
@@ -138,8 +139,10 @@ function triggerHeavenDrop(plant){
   drop.scale.set(.72,1.45,.72);
   drop.position.set(plant.position.x,13.5,plant.position.z);
   scene.add(drop);
+  // Keep the entire plant hidden until the droplet physically reaches the ground.
+  plant.scale.setScalar(.001);
   plant.userData.bloom.scale.setScalar(.01);
-  fallingDrops.push({mesh:drop,plant,velocity:0,impactY:2.15});
+  fallingDrops.push({mesh:drop,plant,velocity:0,impactY:.32});
 }
 function placePlants(rows,newIds=new Set()){
   plants.forEach(p=>scene.remove(p));plants=[];
@@ -188,7 +191,28 @@ async function loadRecords(){
 loadRecords();
 const isTouchMode=()=>window.matchMedia('(pointer:coarse)').matches||window.innerWidth<=700;
 const keys={};addEventListener('keydown',e=>keys[e.code]=true);addEventListener('keyup',e=>keys[e.code]=false);const clock=new THREE.Clock();
-function animate(){requestAnimationFrame(animate);const dt=Math.min(clock.getDelta(),.04);if(controls.isLocked||isTouchMode()){const speed=6.2;const f=(keys.KeyW||keys.ArrowUp?1:0)-(keys.KeyS||keys.ArrowDown?1:0);const s=(keys.KeyD||keys.ArrowRight?1:0)-(keys.KeyA||keys.ArrowLeft?1:0);controls.moveForward(f*speed*dt);controls.moveRight(s*speed*dt);camera.position.y=2.0;camera.position.x=THREE.MathUtils.clamp(camera.position.x,-24,24);camera.position.z=THREE.MathUtils.clamp(camera.position.z,-43,22);}const t=performance.now()*.0005;if(nativityModel){nativityModel.rotation.y=Math.sin(t*.35)*.025;}plants.forEach((p,i)=>{p.userData.bloom.rotation.z=Math.sin(t+i*.7)*.035;p.userData.label.quaternion.copy(camera.quaternion);});for(let i=fallingDrops.length-1;i>=0;i--){const item=fallingDrops[i];item.velocity+=28*dt;item.mesh.position.y-=item.velocity*dt;if(item.mesh.position.y<=item.impactY){scene.remove(item.mesh);item.mesh.geometry.dispose();item.mesh.material.dispose();item.plant.userData.bloom.scale.setScalar(.01);bloomingPlants.push({bloom:item.plant.userData.bloom,elapsed:0});fallingDrops.splice(i,1);}}for(let i=bloomingPlants.length-1;i>=0;i--){const b=bloomingPlants[i];b.elapsed+=dt;const k=Math.min(1,b.elapsed/1.25);b.bloom.scale.setScalar(.01+.99*(1-Math.pow(1-k,3)));if(k>=1)bloomingPlants.splice(i,1);}renderer.render(scene,camera);}animate();
+function animate(){requestAnimationFrame(animate);const dt=Math.min(clock.getDelta(),.04);if(controls.isLocked||isTouchMode()){const speed=6.2;const f=(keys.KeyW||keys.ArrowUp?1:0)-(keys.KeyS||keys.ArrowDown?1:0);const s=(keys.KeyD||keys.ArrowRight?1:0)-(keys.KeyA||keys.ArrowLeft?1:0);controls.moveForward(f*speed*dt);controls.moveRight(s*speed*dt);camera.position.y=2.0;camera.position.x=THREE.MathUtils.clamp(camera.position.x,-24,24);camera.position.z=THREE.MathUtils.clamp(camera.position.z,-43,22);}const t=performance.now()*.0005;if(nativityModel){nativityModel.rotation.y=Math.sin(t*.35)*.025;}plants.forEach((p,i)=>{p.userData.bloom.rotation.z=Math.sin(t+i*.7)*.035;p.userData.label.quaternion.copy(camera.quaternion);});for(let i=fallingDrops.length-1;i>=0;i--){const item=fallingDrops[i];item.velocity+=28*dt;item.mesh.position.y-=item.velocity*dt;if(item.mesh.position.y<=item.impactY){
+  // Droplet has reached ground level: remove it, allow a short splash beat, then grow the plant.
+  item.mesh.position.y=item.impactY;
+  scene.remove(item.mesh);item.mesh.geometry.dispose();item.mesh.material.dispose();
+  growingPlants.push({plant:item.plant,elapsed:0,delay:.48});
+  fallingDrops.splice(i,1);
+}}
+for(let i=growingPlants.length-1;i>=0;i--){
+  const g=growingPlants[i];
+  if(g.delay>0){g.delay=Math.max(0,g.delay-dt);continue;}
+  g.elapsed+=dt;
+  const k=Math.min(1,g.elapsed/1.35);
+  const eased=1-Math.pow(1-k,3);
+  g.plant.scale.setScalar(.001+.999*eased);
+  if(k>=1){g.plant.scale.setScalar(1);g.plant.userData.bloom.scale.setScalar(.01);bloomingPlants.push({bloom:g.plant.userData.bloom,elapsed:0});growingPlants.splice(i,1);}
+}
+for(let i=bloomingPlants.length-1;i>=0;i--){
+  const b=bloomingPlants[i];b.elapsed+=dt;const k=Math.min(1,b.elapsed/1.45);
+  b.bloom.scale.setScalar(.01+.99*(1-Math.pow(1-k,3)));
+  if(k>=1)bloomingPlants.splice(i,1);
+}
+renderer.render(scene,camera);}animate();
 let touchLookActive=false,lastTouchX=0,lastTouchY=0;
 function enter(){document.getElementById('welcome').style.display='none';audioUnlocked=true;if(!isTouchMode())controls.lock();if(queuedBloomSounds>0)playNextBloomSound();}
 document.getElementById('start').onclick=enter;
