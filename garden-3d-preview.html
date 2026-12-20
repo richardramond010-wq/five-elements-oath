@@ -84,6 +84,34 @@ if (touchMode) {
   renderer.domElement.addEventListener('pointerup',stopLook);renderer.domElement.addEventListener('pointercancel',stopLook);
 }
 scene.add(new THREE.HemisphereLight(0xeaf7f3,0x536d3e,2.0));const sun=new THREE.DirectionalLight(0xffe6b7,2.0);sun.position.set(-18,28,14);scene.add(sun);
+// Visible warm sun and soft drifting clouds in the sky.
+const sunDisc = new THREE.Mesh(
+  new THREE.SphereGeometry(4.2, 24, 16),
+  new THREE.MeshBasicMaterial({ color: 0xffdf8a, fog: false })
+);
+sunDisc.position.set(-17, 27, -62);
+scene.add(sunDisc);
+const sunHalo = new THREE.Mesh(
+  new THREE.SphereGeometry(6.2, 24, 16),
+  new THREE.MeshBasicMaterial({ color: 0xffe7ad, transparent: true, opacity: 0.16, depthWrite: false, fog: false })
+);
+sunHalo.position.copy(sunDisc.position);
+scene.add(sunHalo);
+const cloudGroups = [];
+const cloudMaterial = new THREE.MeshBasicMaterial({ color: 0xfafcf8, transparent: true, opacity: 0.9, fog: false });
+function makeCloud(x, y, z, scale = 1) {
+  const cloud = new THREE.Group();
+  [[0,0,0,2.7],[2.1,.35,0,2.1],[-2.0,.15,.15,2.0],[.65,1.0,0,2.0],[-.8,.85,.1,1.7]].forEach(([cx,cy,cz,r]) => {
+    const puff = new THREE.Mesh(new THREE.SphereGeometry(r, 16, 12), cloudMaterial);
+    puff.position.set(cx,cy,cz); puff.scale.y = 0.58; cloud.add(puff);
+  });
+  cloud.position.set(x,y,z); cloud.scale.setScalar(scale); scene.add(cloud);
+  cloudGroups.push({ cloud, baseX:x, drift:0.18 + Math.random()*0.12 });
+}
+makeCloud(-25, 22, -48, 1.0);
+makeCloud(3, 25, -66, 1.15);
+makeCloud(29, 21, -52, 0.9);
+makeCloud(-5, 19, -38, 0.72);
 const material=(c,r=.85)=>new THREE.MeshStandardMaterial({color:c,roughness:r});
 // Rolling green meadow with a winding stone-edged path.
 const ground=new THREE.Mesh(new THREE.PlaneGeometry(170,170),material(0x477a45));ground.rotation.x=-Math.PI/2;ground.position.y=-.12;scene.add(ground);
@@ -279,7 +307,7 @@ function showSearchResults(){
 searchInput.addEventListener('input',showSearchResults);
 searchInput.addEventListener('focus',()=>{if(!searchInput.value)showSearchResults();});
 const keys={};addEventListener('keydown',e=>keys[e.code]=true);addEventListener('keyup',e=>keys[e.code]=false);const clock=new THREE.Clock();
-function animate(){requestAnimationFrame(animate);const dt=Math.min(clock.getDelta(),.04);{const speed=6.2;const f=(keys.KeyW||keys.ArrowUp?1:0)-(keys.KeyS||keys.ArrowDown?1:0)-joystickVector.y;const side=(keys.KeyD||keys.ArrowRight?1:0)-(keys.KeyA||keys.ArrowLeft?1:0)+joystickVector.x;if(touchMode){const forward=new THREE.Vector3();camera.getWorldDirection(forward);forward.y=0;forward.normalize();const right=new THREE.Vector3().crossVectors(forward,new THREE.Vector3(0,1,0)).normalize();camera.position.addScaledVector(forward,f*speed*dt);camera.position.addScaledVector(right,side*speed*dt);}else{const forward=new THREE.Vector3();camera.getWorldDirection(forward);forward.y=0;forward.normalize();const right=new THREE.Vector3().crossVectors(forward,new THREE.Vector3(0,1,0)).normalize();camera.position.addScaledVector(forward,f*speed*dt);camera.position.addScaledVector(right,side*speed*dt);}camera.position.y=2.0;camera.position.x=THREE.MathUtils.clamp(camera.position.x,-24,24);camera.position.z=THREE.MathUtils.clamp(camera.position.z,-43,22);}const t=performance.now()*.0005;waterUniforms.uTime.value += dt;if(nativityModel){nativityModel.rotation.y=Math.sin(t*.35)*.025;}plants.forEach((p,i)=>{p.userData.bloom.rotation.z=Math.sin(t+i*.7)*.035;p.userData.label.quaternion.copy(camera.quaternion);});wildlife.forEach((w,i)=>{const q=w.group; if(w.kind==='bird'){q.position.y=w.baseY+Math.sin(t*4+w.phase)*.35;q.position.x+=Math.sin(t*1.5+w.phase)*.002;q.rotation.z=Math.sin(t*5+w.phase)*.12;}else if(w.kind==='butterfly'){q.position.y=w.baseY+Math.sin(t*5+w.phase)*.28;q.position.x+=Math.sin(t*2+w.phase)*.004;q.rotation.y=Math.sin(t*3+w.phase)*.35;}else if(w.kind==='rabbit'){q.position.y=Math.max(0,Math.sin(t*1.4+w.phase)*.08);q.rotation.y=Math.sin(t*.7+w.phase)*.08;}else{q.rotation.y=Math.sin(t*.5+w.phase)*.08;}});renderer.render(scene,camera);}animate();
+function animate(){requestAnimationFrame(animate);const dt=Math.min(clock.getDelta(),.04);{const speed=6.2;const f=(keys.KeyW||keys.ArrowUp?1:0)-(keys.KeyS||keys.ArrowDown?1:0)-joystickVector.y;const side=(keys.KeyD||keys.ArrowRight?1:0)-(keys.KeyA||keys.ArrowLeft?1:0)+joystickVector.x;if(touchMode){const forward=new THREE.Vector3();camera.getWorldDirection(forward);forward.y=0;forward.normalize();const right=new THREE.Vector3().crossVectors(forward,new THREE.Vector3(0,1,0)).normalize();camera.position.addScaledVector(forward,f*speed*dt);camera.position.addScaledVector(right,side*speed*dt);}else{const forward=new THREE.Vector3();camera.getWorldDirection(forward);forward.y=0;forward.normalize();const right=new THREE.Vector3().crossVectors(forward,new THREE.Vector3(0,1,0)).normalize();camera.position.addScaledVector(forward,f*speed*dt);camera.position.addScaledVector(right,side*speed*dt);}camera.position.y=2.0;camera.position.x=THREE.MathUtils.clamp(camera.position.x,-24,24);camera.position.z=THREE.MathUtils.clamp(camera.position.z,-43,22);}const t=performance.now()*.0005;cloudGroups.forEach(({cloud,baseX,drift})=>{cloud.position.x=baseX+Math.sin(t*drift)*2.2;});waterUniforms.uTime.value += dt;if(nativityModel){nativityModel.rotation.y=Math.sin(t*.35)*.025;}plants.forEach((p,i)=>{p.userData.bloom.rotation.z=Math.sin(t+i*.7)*.035;p.userData.label.quaternion.copy(camera.quaternion);});wildlife.forEach((w,i)=>{const q=w.group; if(w.kind==='bird'){q.position.y=w.baseY+Math.sin(t*4+w.phase)*.35;q.position.x+=Math.sin(t*1.5+w.phase)*.002;q.rotation.z=Math.sin(t*5+w.phase)*.12;}else if(w.kind==='butterfly'){q.position.y=w.baseY+Math.sin(t*5+w.phase)*.28;q.position.x+=Math.sin(t*2+w.phase)*.004;q.rotation.y=Math.sin(t*3+w.phase)*.35;}else if(w.kind==='rabbit'){q.position.y=Math.max(0,Math.sin(t*1.4+w.phase)*.08);q.rotation.y=Math.sin(t*.7+w.phase)*.08;}else{q.rotation.y=Math.sin(t*.5+w.phase)*.08;}});renderer.render(scene,camera);}animate();
 document.getElementById('home').onclick=()=>{camera.position.set(0,2,17);camera.rotation.set(0,0,0);};document.getElementById('full').onclick=()=>{if(!document.fullscreenElement)document.documentElement.requestFullscreen?.();else document.exitFullscreen?.();};
 addEventListener('resize',()=>{const w=window.visualViewport?.width||innerWidth;const h=window.visualViewport?.height||innerHeight;camera.aspect=w/h;camera.updateProjectionMatrix();renderer.setPixelRatio(Math.min(devicePixelRatio,touchMode?1.15:1.35));renderer.setSize(w,h);});
 </script></body></html>
