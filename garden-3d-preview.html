@@ -7,11 +7,12 @@
 <div class="tip">W A S D / arrow keys to walk · Mouse to look · Esc to release mouse</div><div class="legend">A garden of promises · Each flower represents a participant</div>
 <div class="controls"><button id="walk">Enter garden</button><button id="bloom">Preview a water-drop bloom</button><button id="home">Return to starting view</button><button id="full">Projector mode</button></div>
 <div class="notice" id="notice"></div>
-<div class="overlay" id="welcome"><div class="welcome"><h1>Welcome to SJC Hope Garden</h1><p>Enter a peaceful garden where every promise becomes a living bloom. The Holy Family artwork remains at the heart of the garden, surrounded by the flowers of hope.</p><p><b>Explore:</b> Use W A S D or the arrow keys to walk. Move your mouse to look around. Press Esc to release the mouse.</p><button id="start">Enter the garden</button><p class="small">Preview version · Participant records are read-only · No registration or database data is changed</p></div></div>
+<div class="overlay" id="welcome"><div class="welcome"><h1>Welcome to SJC Hope Garden</h1><p>Enter a peaceful garden where every promise becomes a living bloom. The 3D Nativity scene stands at the heart of the garden, surrounded by the flowers of hope.</p><p><b>Explore:</b> Use W A S D or the arrow keys to walk. Move your mouse to look around. Press Esc to release the mouse.</p><button id="start">Enter the garden</button><p class="small">Preview version · Participant records are read-only · No registration or database data is changed</p></div></div>
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js"}}</script>
 <script type="module">
 import * as THREE from 'three';
 import {PointerLockControls} from 'https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/controls/PointerLockControls.js';
+import {GLTFLoader} from 'https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/loaders/GLTFLoader.js';
 const SUPABASE_URL='https://fjxoflztqonwdbtyoaef.supabase.co';
 const SUPABASE_KEY='sb_publishable_cmDYaoWDWqWvq7xFym_olw_dT9U8oAx';
 const sceneRoot=document.getElementById('scene');
@@ -26,7 +27,21 @@ const ground=new THREE.Mesh(new THREE.PlaneGeometry(170,170),material(0x477a45))
 const moundMat=[material(0x58894b),material(0x4f8045),material(0x63934e)];for(let i=0;i<34;i++){let m=new THREE.Mesh(new THREE.SphereGeometry(1,12,8),moundMat[i%3]);m.scale.set(3+Math.random()*5,.22+Math.random()*.35,2+Math.random()*4);m.position.set((Math.random()-.5)*52,-.18,(Math.random()-.5)*48-8);scene.add(m);}
 // A soft, curved path leads to the original Holy Family artwork. The artwork file is not edited.
 const pathMat=material(0xcab58c);for(let i=0;i<12;i++){const slab=new THREE.Mesh(new THREE.BoxGeometry(2.2,.08,1.35),pathMat);slab.position.set(Math.sin(i*.28)*1.0,.02,12-i*3.1);slab.rotation.y=Math.sin(i*.28)*-.12;scene.add(slab);}
-const tex=new THREE.TextureLoader().load('./sjc-hope-garden-background.webp');tex.colorSpace=THREE.SRGBColorSpace;const art=new THREE.Mesh(new THREE.PlaneGeometry(23,12.7),new THREE.MeshBasicMaterial({map:tex}));art.position.set(0,7.2,-36);scene.add(art);
+// The former flat Holy Family picture is replaced by the Blender 3D Nativity model.
+let nativityModel=null;
+const nativityLoader=new GLTFLoader();
+nativityLoader.load('./SJC_Hope_Garden_Nativity.glb',(gltf)=>{
+  nativityModel=gltf.scene;
+  const bounds=new THREE.Box3().setFromObject(nativityModel);
+  const size=bounds.getSize(new THREE.Vector3());
+  const center=bounds.getCenter(new THREE.Vector3());
+  nativityModel.position.sub(center);
+  const maxDim=Math.max(size.x,size.y,size.z)||1;
+  nativityModel.scale.setScalar(5.5/maxDim);
+  nativityModel.position.set(0,7.0,-36);
+  scene.add(nativityModel);
+},undefined,(err)=>{console.error('3D Nativity model failed to load:',err);});
+
 // A light botanical border and distant trees, kept low-poly for older laptops.
 const trunkMat=material(0x765038),leafMat=[material(0x2d6338),material(0x3c7840),material(0x568c48)];function makeTree(x,z,s=1){const g=new THREE.Group();const trunk=new THREE.Mesh(new THREE.CylinderGeometry(.13*s,.22*s,2.4*s,7),trunkMat);trunk.position.y=1.2*s;g.add(trunk);for(let j=0;j<5;j++){const crown=new THREE.Mesh(new THREE.IcosahedronGeometry((.85+Math.random()*.25)*s,1),leafMat[j%3]);crown.position.set((Math.random()-.5)*.65*s,(2.2+j*.28)*s,(Math.random()-.5)*.5*s);g.add(crown);}g.position.set(x,0,z);scene.add(g);}for(let i=0;i<18;i++){let side=i%2?1:-1;makeTree(side*(17+Math.random()*12),-22+Math.random()*45,.8+Math.random()*.8);}
 // Grass is instanced to keep the scene responsive.
@@ -46,7 +61,7 @@ let plants=[];function placePlants(rows){plants.forEach(p=>scene.remove(p));plan
 async function loadRecords(){try{const u=SUPABASE_URL+'/rest/v1/promise_garden?select=id,display_name,planted_at&order=planted_at.asc';const res=await fetch(u,{headers:{apikey:SUPABASE_KEY,Authorization:'Bearer '+SUPABASE_KEY}});if(!res.ok)throw new Error('Supabase returned '+res.status);const rows=await res.json();placePlants(rows);}catch(err){document.getElementById('state').textContent='Could not load live records';placePlants([{display_name:'Hope Guardian 1'},{display_name:'Hope Guardian 2'},{display_name:'Hope Guardian 3'}]);console.warn(err);}}
 loadRecords();
 const keys={};addEventListener('keydown',e=>keys[e.code]=true);addEventListener('keyup',e=>keys[e.code]=false);const clock=new THREE.Clock();
-function animate(){requestAnimationFrame(animate);const dt=Math.min(clock.getDelta(),.04);if(controls.isLocked){const speed=6.2;const f=(keys.KeyW||keys.ArrowUp?1:0)-(keys.KeyS||keys.ArrowDown?1:0);const s=(keys.KeyD||keys.ArrowRight?1:0)-(keys.KeyA||keys.ArrowLeft?1:0);controls.moveForward(f*speed*dt);controls.moveRight(s*speed*dt);camera.position.y=2.0;camera.position.x=THREE.MathUtils.clamp(camera.position.x,-24,24);camera.position.z=THREE.MathUtils.clamp(camera.position.z,-43,22);}const t=performance.now()*.0005;plants.forEach((p,i)=>{p.userData.bloom.rotation.z=Math.sin(t+i*.7)*.035;p.userData.label.quaternion.copy(camera.quaternion);});renderer.render(scene,camera);}animate();
+function animate(){requestAnimationFrame(animate);const dt=Math.min(clock.getDelta(),.04);if(controls.isLocked){const speed=6.2;const f=(keys.KeyW||keys.ArrowUp?1:0)-(keys.KeyS||keys.ArrowDown?1:0);const s=(keys.KeyD||keys.ArrowRight?1:0)-(keys.KeyA||keys.ArrowLeft?1:0);controls.moveForward(f*speed*dt);controls.moveRight(s*speed*dt);camera.position.y=2.0;camera.position.x=THREE.MathUtils.clamp(camera.position.x,-24,24);camera.position.z=THREE.MathUtils.clamp(camera.position.z,-43,22);}const t=performance.now()*.0005;if(nativityModel){nativityModel.rotation.y=Math.sin(t*.35)*.025;}plants.forEach((p,i)=>{p.userData.bloom.rotation.z=Math.sin(t+i*.7)*.035;p.userData.label.quaternion.copy(camera.quaternion);});renderer.render(scene,camera);}animate();
 function enter(){controls.lock();document.getElementById('welcome').style.display='none';}document.getElementById('start').onclick=enter;document.getElementById('walk').onclick=enter;controls.addEventListener('unlock',()=>{document.getElementById('welcome').style.display='grid';});
 document.getElementById('home').onclick=()=>{camera.position.set(0,2,17);camera.rotation.set(0,0,0);};document.getElementById('full').onclick=()=>{if(!document.fullscreenElement)document.documentElement.requestFullscreen?.();else document.exitFullscreen?.();};
 document.getElementById('bloom').onclick=()=>{const p=makePlant('New Hope',plants.length,1.1);p.position.set((Math.random()-.5)*7,0,Math.random()*-8+3);p.scale.setScalar(.03);scene.add(p);plants.push(p);const drop=new THREE.Mesh(new THREE.SphereGeometry(.11,12,10),new THREE.MeshStandardMaterial({color:0x9fe7f4,metalness:.25,roughness:.12,transparent:true,opacity:.85}));drop.position.set(p.position.x,3,p.position.z);scene.add(drop);const start=performance.now();function grow(now){const k=Math.min(1,(now-start)/1500);drop.position.y=3-2.8*k;p.scale.setScalar(.03+.97*(k*k*(3-2*k)));if(k<1)requestAnimationFrame(grow);else scene.remove(drop);}requestAnimationFrame(grow);};
