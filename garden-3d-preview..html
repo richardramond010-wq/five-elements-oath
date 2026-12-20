@@ -40,8 +40,16 @@ nativityLoader.load('./SJC_Hope_Garden_Nativity.glb',(gltf)=>{
   const modelScale=5.5/maxDim;
   nativityModel.scale.setScalar(modelScale);
   // Centre the model horizontally and place its lowest point exactly on the meadow.
-  nativityModel.position.set(-center.x*modelScale, -(minY-center.y)*modelScale + 0.015, -36);
+  nativityModel.position.set(-center.x*modelScale, -minY*modelScale + 0.015, -22);
   scene.add(nativityModel);
+  const contactShadow=new THREE.Mesh(
+    new THREE.CircleGeometry(2.8,40),
+    new THREE.MeshBasicMaterial({color:0x18351c,transparent:true,opacity:0.22,depthWrite:false})
+  );
+  contactShadow.rotation.x=-Math.PI/2;
+  contactShadow.position.set(0,0.012,-22);
+  contactShadow.scale.set(1.25,0.72,1);
+  scene.add(contactShadow);
 },undefined,(err)=>{console.error('3D Nativity model failed to load:',err);});
 
 // A light botanical border and distant trees, kept low-poly for older laptops.
