@@ -3,26 +3,26 @@
 <style>
 :root{--gold:#f1d69a;--ink:#10251d;--glass:rgba(10,30,24,.78)}*{box-sizing:border-box}html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#b9d9d4;color:#fff7e8;font-family:Georgia,serif}#scene{position:fixed;inset:0}canvas{display:block}.top{position:fixed;z-index:5;top:16px;left:20px;right:20px;display:flex;justify-content:space-between;align-items:flex-start;gap:12px;pointer-events:none}.brand{font-size:clamp(25px,3vw,42px);color:#fff0c5;text-shadow:0 2px 14px #173b2a,0 1px 3px #000}.tag{font-size:13px;color:#fff9e8;text-shadow:0 2px 6px #173b2a}.panel{pointer-events:auto;background:var(--glass);border:1px solid #e4c98b88;border-radius:13px;padding:10px 14px;backdrop-filter:blur(9px);font:13px Arial,sans-serif;box-shadow:0 8px 28px #10251d33}.count{font:bold 26px Georgia;color:var(--gold)}.controls{position:fixed;z-index:5;bottom:18px;left:50%;transform:translateX(-50%);display:flex;gap:8px;align-items:center;flex-wrap:wrap;justify-content:center;width:min(96%,850px)}button{border:1px solid #e3c88d;background:#173b2a;color:#fff6df;border-radius:9px;padding:11px 15px;cursor:pointer;font-weight:700;box-shadow:0 3px 12px #10251d44}button:hover{background:#285b3d}.help{font:12px Arial,sans-serif;color:#fff8e9;background:var(--glass);border:1px solid #e3c88d66;padding:9px 13px;border-radius:9px}.small{font:11px Arial,sans-serif;color:#cbd7cd}.tip{position:fixed;z-index:5;bottom:82px;left:50%;transform:translateX(-50%);font:12px Arial,sans-serif;color:#fff8e9;background:var(--glass);padding:8px 12px;border-radius:9px;white-space:nowrap}.notice{position:fixed;z-index:6;left:50%;top:84px;transform:translateX(-50%);font:12px Arial,sans-serif;background:#102a20dd;color:#fff5dc;padding:8px 12px;border-radius:9px;display:none}.legend{position:fixed;z-index:4;left:18px;bottom:18px;font:11px Arial,sans-serif;background:#102a20b8;padding:8px 10px;border-radius:8px;color:#fff4d7}.name-label{font:12px Arial,sans-serif}
 
-#gardenSearch{top:auto!important;left:auto!important;right:18px!important;bottom:18px!important;width:260px!important;max-width:calc(100vw - 36px);padding:8px 10px!important;border-radius:12px!important;background:rgba(10,30,24,.88)!important;box-shadow:0 5px 20px #10251d55}
+#gardenSearch{top:auto!important;left:auto!important;right:18px!important;bottom:18px!important;width:230px!important;max-width:calc(100vw - 36px);padding:8px 10px!important;border-radius:12px!important;background:rgba(10,30,24,.88)!important;box-shadow:0 5px 20px #10251d55}
 #searchResults{max-height:16vh;overflow:auto}
 @media (pointer:coarse), (max-width:800px){
   .top{top:max(10px,env(safe-area-inset-top));left:12px;right:12px;gap:8px}
   .brand{font-size:clamp(21px,6vw,30px)}
-  #gardenSearch{top:auto!important;left:50%!important;right:auto!important;bottom:176px!important;transform:translateX(-50%);width:min(250px,calc(100vw - 24px))!important;padding:7px!important;border-radius:10px!important}
+  #gardenSearch{top:auto!important;left:50%!important;right:auto!important;bottom:176px!important;transform:translateX(-50%);width:min(190px,calc(100vw - 24px))!important;padding:7px!important;border-radius:10px!important}
   #gardenSearch label{font-size:12px!important;margin-bottom:4px!important}
   #gardenSearch input{padding:8px!important;font-size:14px!important}
   #searchResults{max-height:12vh!important;overflow:auto!important;margin-top:3px!important}
   .tag{font-size:11px;max-width:58vw}
   .panel{padding:7px 9px;font-size:11px}
   .count{font-size:22px}
-  .controls{bottom:max(14px,env(safe-area-inset-bottom));left:auto;right:12px;transform:none;width:auto;max-width:48%;flex-direction:column;align-items:stretch}
+  .controls{bottom:max(14px,env(safe-area-inset-bottom));left:auto;right:12px;transform:none;width:190px;max-width:calc(100vw - 24px);flex-direction:column;align-items:stretch}
   .controls button{font-size:12px;padding:10px 11px;white-space:nowrap}
   .tip{bottom:155px;left:12px;right:12px;transform:none;text-align:center;white-space:normal;font-size:11px}
   .legend{left:12px;bottom:145px;font-size:10px;max-width:48%}
 }
 @media (max-width:420px){
   .panel{max-width:125px}
-  .controls{max-width:43%}
+  .controls{width:190px;max-width:calc(100vw - 24px)}
 }
 
 
