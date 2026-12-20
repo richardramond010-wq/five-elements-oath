@@ -6,6 +6,8 @@
 @media (pointer:coarse), (max-width:800px){
   .top{top:max(10px,env(safe-area-inset-top));left:12px;right:12px;gap:8px}
   .brand{font-size:clamp(21px,6vw,30px)}
+  #gardenSearch{top:88px!important;left:10px!important;width:min(260px,calc(100vw - 20px))!important}
+  #searchResults{max-height:22vh!important}
   .tag{font-size:11px;max-width:58vw}
   .panel{padding:7px 9px;font-size:11px}
   .count{font-size:22px}
@@ -21,8 +23,14 @@
   .controls{max-width:43%}
 }
 
+
+#joystick{display:none;position:fixed;z-index:9;left:22px;bottom:24px;width:142px;height:142px;border-radius:50%;background:rgba(10,30,24,.34);border:2px solid rgba(241,214,154,.8);touch-action:none;user-select:none;-webkit-user-select:none;box-shadow:0 4px 20px #0005}
+#joystickKnob{position:absolute;left:50%;top:50%;width:58px;height:58px;margin:-29px 0 0 -29px;border-radius:50%;background:rgba(241,214,154,.92);border:2px solid #fff3d1;box-shadow:0 3px 12px #0006;pointer-events:none}
+@media (pointer:coarse),(max-width:800px){#joystick{display:block}.tip{bottom:178px;left:12px;right:12px}}
 </style></head><body><div id="scene"></div>
 <div class="top"><div><div class="brand">SJC Hope Garden</div><div class="tag">A Drop from Heaven, A Blossom of Hope</div></div><div class="panel">Promises planted<br><span class="count" id="count">—</span><div class="small" id="state">Connecting to garden…</div></div></div>
+<div id="gardenSearch" style="position:fixed;z-index:8;top:105px;left:16px;width:min(310px,calc(100vw - 32px));font:13px Arial,sans-serif;background:rgba(10,30,24,.88);border:1px solid #e3c88d99;border-radius:12px;padding:10px;backdrop-filter:blur(8px);pointer-events:auto"><label for="nameSearch" style="display:block;color:#fff1c8;font-weight:bold;margin:0 0 7px">Find a participant</label><input id="nameSearch" type="search" placeholder="Search participant name…" autocomplete="off" style="width:100%;padding:11px;border-radius:8px;border:1px solid #c9b27e;background:#fffaf0;color:#173b2a;font-size:16px"><div id="searchResults" style="max-height:30vh;overflow:auto;margin-top:6px"></div></div>
+<div id="joystick" aria-label="Virtual movement joystick"><div id="joystickKnob"></div></div>
 <div class="tip" id="tip">W A S D / arrow keys to walk · Mouse to look · Esc to release mouse</div><div class="legend">A garden of promises · Each flower represents a participant</div>
 <div class="controls"><button id="walk">Enter garden</button><button id="home">Return to starting view</button><button id="full">Projector mode</button></div>
 <div class="notice" id="notice"></div>
@@ -40,40 +48,33 @@ const scene=new THREE.Scene();scene.background=new THREE.Color(0xb5d6d0);scene.f
 const camera=new THREE.PerspectiveCamera(62,innerWidth/innerHeight,.1,180);camera.position.set(0,2.0,17);
 const controls=new PointerLockControls(camera,renderer.domElement);scene.add(camera);
 const touchMode = window.matchMedia('(pointer: coarse)').matches || ('ontouchstart' in window) || innerWidth <= 800;
+const joystickVector = {x:0,y:0};
 if (touchMode) {
-  document.getElementById('tip').textContent = 'Swipe left or right to turn · Swipe up to walk forward · Swipe down to walk backward';
-  document.getElementById('welcomeHelp').innerHTML = '<b>Explore:</b> Swipe left or right to turn your view. Swipe up to walk forward and down to walk backward. No on-screen movement controls are needed.';
+  document.getElementById('tip').textContent = 'Use the joystick to move · Drag the garden view to look around';
+  document.getElementById('welcomeHelp').innerHTML = '<b>Explore:</b> Use the on-screen joystick to walk. Drag across the garden view to look around.';
   renderer.domElement.style.touchAction = 'none';
-  let swipe = null;
-  const minSwipe = 18;
-  renderer.domElement.addEventListener('pointerdown', e => {
-    if (e.pointerType !== 'touch') return;
-    e.preventDefault();
-    swipe = { id:e.pointerId, x:e.clientX, y:e.clientY, lastX:e.clientX, lastY:e.clientY };
-    try { renderer.domElement.setPointerCapture(e.pointerId); } catch (_) {}
-  }, {passive:false});
-  renderer.domElement.addEventListener('pointerup', e => {
-    if (!swipe || e.pointerId !== swipe.id) return;
-    e.preventDefault();
-    const dx=e.clientX-swipe.x, dy=e.clientY-swipe.y;
-    if (Math.abs(dx) >= Math.abs(dy) && Math.abs(dx) >= minSwipe) {
-      camera.rotation.order='YXZ';
-      camera.rotation.y -= dx * 0.006;
-    } else if (Math.abs(dy) >= minSwipe) {
-      const forward = new THREE.Vector3();
-      camera.getWorldDirection(forward); forward.y=0; forward.normalize();
-      const distance = Math.min(8, Math.max(1.5, Math.abs(dy)*0.035));
-      camera.position.addScaledVector(forward, dy < 0 ? distance : -distance);
-    }
-    camera.position.y=2.0;
-    camera.position.x=THREE.MathUtils.clamp(camera.position.x,-24,24);
-    camera.position.z=THREE.MathUtils.clamp(camera.position.z,-43,22);
-    swipe=null;
-  }, {passive:false});
-  const cancelSwipe=e=>{ if(swipe && e.pointerId===swipe.id) swipe=null; };
-  renderer.domElement.addEventListener('pointercancel',cancelSwipe);
-  renderer.domElement.addEventListener('lostpointercapture',cancelSwipe);
-  renderer.domElement.addEventListener('contextmenu',e=>e.preventDefault());
+  const pad=document.getElementById('joystick'), knob=document.getElementById('joystickKnob');
+  let activeJoy=null;
+  const joyRadius=48;
+  function updateJoy(e){
+    const r=pad.getBoundingClientRect(), cx=r.left+r.width/2, cy=r.top+r.height/2;
+    let dx=e.clientX-cx, dy=e.clientY-cy; const d=Math.hypot(dx,dy);
+    if(d>joyRadius){dx=dx/d*joyRadius;dy=dy/d*joyRadius;}
+    knob.style.transform=`translate(${dx}px,${dy}px)`;
+    joystickVector.x=dx/joyRadius; joystickVector.y=dy/joyRadius;
+  }
+  pad.addEventListener('pointerdown',e=>{e.preventDefault();activeJoy=e.pointerId;pad.setPointerCapture(e.pointerId);updateJoy(e);});
+  pad.addEventListener('pointermove',e=>{if(activeJoy===e.pointerId){e.preventDefault();updateJoy(e);}});
+  const releaseJoy=e=>{if(activeJoy===e.pointerId){activeJoy=null;joystickVector.x=0;joystickVector.y=0;knob.style.transform='translate(0px,0px)';}};
+  pad.addEventListener('pointerup',releaseJoy);pad.addEventListener('pointercancel',releaseJoy);pad.addEventListener('lostpointercapture',releaseJoy);
+  let look=null;
+  renderer.domElement.addEventListener('pointerdown',e=>{
+    if(e.pointerType!=='touch'||e.target.closest('#gardenSearch')||e.clientX<165&&e.clientY>innerHeight-180)return;
+    look={id:e.pointerId,x:e.clientX,y:e.clientY};try{renderer.domElement.setPointerCapture(e.pointerId);}catch(_){}
+  });
+  renderer.domElement.addEventListener('pointermove',e=>{if(!look||look.id!==e.pointerId)return;const dx=e.clientX-look.x,dy=e.clientY-look.y;camera.rotation.order='YXZ';camera.rotation.y-=dx*.004;camera.rotation.x=THREE.MathUtils.clamp(camera.rotation.x-dy*.003,-1.0,1.0);look.x=e.clientX;look.y=e.clientY;});
+  const stopLook=e=>{if(look&&look.id===e.pointerId)look=null;};
+  renderer.domElement.addEventListener('pointerup',stopLook);renderer.domElement.addEventListener('pointercancel',stopLook);
 }
 scene.add(new THREE.HemisphereLight(0xeaf7f3,0x536d3e,2.0));const sun=new THREE.DirectionalLight(0xffe6b7,2.0);sun.position.set(-18,28,14);scene.add(sun);
 const material=(c,r=.85)=>new THREE.MeshStandardMaterial({color:c,roughness:r});
@@ -256,8 +257,22 @@ function roundRect(ctx,x,y,w,h,r){ctx.beginPath();ctx.moveTo(x+r,y);ctx.arcTo(x+
 let plants=[];function placePlants(rows){plants.forEach(p=>scene.remove(p));plants=[];const total=rows.length;rows.forEach((r,i)=>{const angle=i*2.399963;const radius=5.5+Math.sqrt(i+1)*.58;const x=Math.cos(angle)*Math.min(radius,20);const z=5-Math.sin(angle)*Math.min(radius,20);const p=makePlant(r.display_name||'Hope Guardian',i,total>300?.72:total>120?.82:1);p.position.set(x,0,z);p.userData.record=r;scene.add(p);plants.push(p);});document.getElementById('count').textContent=total.toLocaleString();document.getElementById('state').textContent='Live data · '+total+' plants';}
 async function loadRecords(){try{const u=SUPABASE_URL+'/rest/v1/promise_garden?select=id,display_name,planted_at&order=planted_at.asc';const res=await fetch(u,{headers:{apikey:SUPABASE_KEY,Authorization:'Bearer '+SUPABASE_KEY}});if(!res.ok)throw new Error('Supabase returned '+res.status);const rows=await res.json();placePlants(rows);}catch(err){document.getElementById('state').textContent='Could not load live records';placePlants([{display_name:'Hope Guardian 1'},{display_name:'Hope Guardian 2'},{display_name:'Hope Guardian 3'}]);console.warn(err);}}
 loadRecords();
+const searchInput=document.getElementById('nameSearch');
+const searchResults=document.getElementById('searchResults');
+let gardenRows=[];
+const originalPlacePlants=placePlants;
+placePlants=function(rows){gardenRows=rows||[];originalPlacePlants(rows);};
+function showSearchResults(){
+  const q=searchInput.value.trim().toLowerCase(); searchResults.innerHTML='';
+  if(!q){searchResults.innerHTML='<div style="color:#e8dfc9;padding:7px 2px">Type a participant name to find their flower.</div>';return;}
+  const matches=gardenRows.filter(r=>String(r.display_name||'').toLowerCase().includes(q)).slice(0,12);
+  if(!matches.length){searchResults.innerHTML='<div style="color:#ffe0c2;padding:7px 2px">No matching participant found.</div>';return;}
+  matches.forEach(row=>{const b=document.createElement('button');b.type='button';b.textContent=row.display_name;b.style.cssText='display:block;width:100%;text-align:left;margin-top:5px;padding:9px 10px;font-size:13px';b.addEventListener('click',()=>{const plant=plants.find(p=>p.userData.record&&String(p.userData.record.id)===String(row.id));if(plant){const target=plant.position.clone();const toward=new THREE.Vector3(0,0,4.5).applyQuaternion(camera.quaternion);camera.position.set(target.x+toward.x,2,target.z+toward.z);camera.lookAt(target.x,target.y+1,target.z);searchResults.innerHTML='<div style="color:#fff1c8;padding:7px 2px">Showing '+row.display_name+'</div>';}else{searchResults.innerHTML='<div style="color:#ffe0c2;padding:7px 2px">Flower is not currently available.</div>';}});searchResults.appendChild(b);});
+}
+searchInput.addEventListener('input',showSearchResults);
+searchInput.addEventListener('focus',()=>{if(!searchInput.value)showSearchResults();});
 const keys={};addEventListener('keydown',e=>keys[e.code]=true);addEventListener('keyup',e=>keys[e.code]=false);const clock=new THREE.Clock();
-function animate(){requestAnimationFrame(animate);const dt=Math.min(clock.getDelta(),.04);if(controls.isLocked || !touchMode){const speed=6.2;const f=(keys.KeyW||keys.ArrowUp?1:0)-(keys.KeyS||keys.ArrowDown?1:0);const side=(keys.KeyD||keys.ArrowRight?1:0)-(keys.KeyA||keys.ArrowLeft?1:0);if(f)controls.moveForward(f*speed*dt);if(side)controls.moveRight(side*speed*dt);camera.position.y=2.0;camera.position.x=THREE.MathUtils.clamp(camera.position.x,-24,24);camera.position.z=THREE.MathUtils.clamp(camera.position.z,-43,22);}const t=performance.now()*.0005;waterUniforms.uTime.value += dt;if(nativityModel){nativityModel.rotation.y=Math.sin(t*.35)*.025;}plants.forEach((p,i)=>{p.userData.bloom.rotation.z=Math.sin(t+i*.7)*.035;p.userData.label.quaternion.copy(camera.quaternion);});wildlife.forEach((w,i)=>{const q=w.group; if(w.kind==='bird'){q.position.y=w.baseY+Math.sin(t*4+w.phase)*.35;q.position.x+=Math.sin(t*1.5+w.phase)*.002;q.rotation.z=Math.sin(t*5+w.phase)*.12;}else if(w.kind==='butterfly'){q.position.y=w.baseY+Math.sin(t*5+w.phase)*.28;q.position.x+=Math.sin(t*2+w.phase)*.004;q.rotation.y=Math.sin(t*3+w.phase)*.35;}else if(w.kind==='rabbit'){q.position.y=Math.max(0,Math.sin(t*1.4+w.phase)*.08);q.rotation.y=Math.sin(t*.7+w.phase)*.08;}else{q.rotation.y=Math.sin(t*.5+w.phase)*.08;}});renderer.render(scene,camera);}animate();
+function animate(){requestAnimationFrame(animate);const dt=Math.min(clock.getDelta(),.04);{const speed=6.2;const f=(keys.KeyW||keys.ArrowUp?1:0)-(keys.KeyS||keys.ArrowDown?1:0)-joystickVector.y;const side=(keys.KeyD||keys.ArrowRight?1:0)-(keys.KeyA||keys.ArrowLeft?1:0)+joystickVector.x;if(touchMode){const forward=new THREE.Vector3();camera.getWorldDirection(forward);forward.y=0;forward.normalize();const right=new THREE.Vector3().crossVectors(forward,new THREE.Vector3(0,1,0)).normalize();camera.position.addScaledVector(forward,f*speed*dt);camera.position.addScaledVector(right,side*speed*dt);}else if(controls.isLocked){if(f)controls.moveForward(f*speed*dt);if(side)controls.moveRight(side*speed*dt);}camera.position.y=2.0;camera.position.x=THREE.MathUtils.clamp(camera.position.x,-24,24);camera.position.z=THREE.MathUtils.clamp(camera.position.z,-43,22);}const t=performance.now()*.0005;waterUniforms.uTime.value += dt;if(nativityModel){nativityModel.rotation.y=Math.sin(t*.35)*.025;}plants.forEach((p,i)=>{p.userData.bloom.rotation.z=Math.sin(t+i*.7)*.035;p.userData.label.quaternion.copy(camera.quaternion);});wildlife.forEach((w,i)=>{const q=w.group; if(w.kind==='bird'){q.position.y=w.baseY+Math.sin(t*4+w.phase)*.35;q.position.x+=Math.sin(t*1.5+w.phase)*.002;q.rotation.z=Math.sin(t*5+w.phase)*.12;}else if(w.kind==='butterfly'){q.position.y=w.baseY+Math.sin(t*5+w.phase)*.28;q.position.x+=Math.sin(t*2+w.phase)*.004;q.rotation.y=Math.sin(t*3+w.phase)*.35;}else if(w.kind==='rabbit'){q.position.y=Math.max(0,Math.sin(t*1.4+w.phase)*.08);q.rotation.y=Math.sin(t*.7+w.phase)*.08;}else{q.rotation.y=Math.sin(t*.5+w.phase)*.08;}});renderer.render(scene,camera);}animate();
 function enter(){document.getElementById('welcome').style.display='none';if(!touchMode)controls.lock();}document.getElementById('start').onclick=enter;document.getElementById('walk').onclick=enter;controls.addEventListener('unlock',()=>{if(!touchMode)document.getElementById('welcome').style.display='grid';});
 document.getElementById('home').onclick=()=>{camera.position.set(0,2,17);camera.rotation.set(0,0,0);};document.getElementById('full').onclick=()=>{if(!document.fullscreenElement)document.documentElement.requestFullscreen?.();else document.exitFullscreen?.();};
 addEventListener('resize',()=>{const w=window.visualViewport?.width||innerWidth;const h=window.visualViewport?.height||innerHeight;camera.aspect=w/h;camera.updateProjectionMatrix();renderer.setPixelRatio(Math.min(devicePixelRatio,touchMode?1.15:1.35));renderer.setSize(w,h);});
