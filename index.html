@@ -303,10 +303,21 @@
     const canvas=document.getElementById('signature'),ctx=canvas.getContext('2d');let drawing=false,hasInk=false,last={x:0,y:0};
     function resizeCanvas(){const rect=canvas.getBoundingClientRect(),dpr=Math.max(1,window.devicePixelRatio||1);const saved=hasInk?canvas.toDataURL():null;canvas.width=Math.round(rect.width*dpr);canvas.height=Math.round(180*dpr);ctx.setTransform(dpr,0,0,dpr,0,0);ctx.lineWidth=2.2;ctx.lineCap='round';ctx.lineJoin='round';ctx.strokeStyle='#142238';if(saved){const img=new Image();img.onload=()=>ctx.drawImage(img,0,0,rect.width,180);img.src=saved}}
     function point(e){const r=canvas.getBoundingClientRect();return{x:e.clientX-r.left,y:e.clientY-r.top}}
-    canvas.addEventListener('pointerdown',e=>{drawing=true;hasInk=true;canvas.setPointerCapture(e.pointerId);last=point(e);ctx.beginPath();ctx.moveTo(last.x,last.y)});
-    canvas.addEventListener('pointermove',e=>{if(!drawing)return;const p=point(e);ctx.lineTo(p.x,p.y);ctx.stroke();last=p});
+    canvas.addEventListener('pointerdown',e=>{if(canvas.dataset.locked==='true')return;drawing=true;hasInk=true;canvas.setPointerCapture(e.pointerId);last=point(e);ctx.beginPath();ctx.moveTo(last.x,last.y)});
+    canvas.addEventListener('pointermove',e=>{if(!drawing||canvas.dataset.locked==='true')return;const p=point(e);ctx.lineTo(p.x,p.y);ctx.stroke();last=p});
     ['pointerup','pointercancel','lostpointercapture'].forEach(ev=>canvas.addEventListener(ev,()=>drawing=false));
-    document.getElementById('clearSignature').addEventListener('click',()=>{ctx.clearRect(0,0,canvas.width,canvas.height);hasInk=false});
+    document.getElementById('clearSignature').addEventListener('click',()=>{if(canvas.dataset.locked==='true')return;ctx.clearRect(0,0,canvas.width,canvas.height);hasInk=false});
+    function lockSubmittedSignature(){
+      canvas.dataset.locked='true';
+      canvas.style.cursor='not-allowed';
+      canvas.style.touchAction='auto';
+      document.getElementById('clearSignature').disabled=true;
+      document.getElementById('clearSignature').style.opacity='.45';
+      document.getElementById('clearSignature').style.cursor='not-allowed';
+      document.getElementById('fullName').readOnly=true;
+      document.getElementById('email').readOnly=true;
+      document.getElementById('agree').disabled=true;
+    }
     window.addEventListener('resize',resizeCanvas);resizeCanvas();
     
     if (!window.supabase || !window.OATH_SUPABASE_URL || !window.OATH_SUPABASE_KEY) throw new Error('Supabase configuration is missing.');
@@ -380,16 +391,44 @@
       let oathWasSaved = false;
       try {
         if (!navigator.onLine) throw new Error('No internet connection. Please reconnect and try again.');
-        const signatureDataUrl = canvas.toDataURL('image/png');
         const blob = await new Promise(resolve => canvas.toBlob(resolve, 'image/png'));
         if(!blob) throw new Error('Could not prepare your signature. Please try again.');
-        const objectPath = `${crypto.randomUUID()}.png`;
+
+        // Fingerprint the exact PNG bytes. The deterministic storage path prevents
+        // the same signature image from being uploaded more than once. A database
+        // unique index on signature_sha256 also protects against concurrent requests.
+        if (!window.crypto || !crypto.subtle) throw new Error('Secure signature verification is unavailable in this browser. Please use a modern browser.');
+        const signatureBytes = await blob.arrayBuffer();
+        const signatureDigest = await crypto.subtle.digest('SHA-256', signatureBytes);
+        const signatureHash = [...new Uint8Array(signatureDigest)].map(b => b.toString(16).padStart(2, '0')).join('');
+        const objectPath = `${signatureHash}.png`;
+
+        // Check the participant email before creating a storage object. The unique
+        // email constraint in Supabase remains the final authority for race conditions.
+        const { data: existingParticipant, error: lookupError } = await oathClient
+          .from('participants').select('id').eq('email', email).maybeSingle();
+        if (lookupError) throw lookupError;
+        if (existingParticipant) {
+          const duplicateEmailError = new Error('DUPLICATE_OATH_EMAIL');
+          duplicateEmailError.code = '23505';
+          throw duplicateEmailError;
+        }
+
         const {error: uploadError} = await oathClient.storage.from('oath-signatures').upload(objectPath, blob, {contentType:'image/png', upsert:false});
-        if(uploadError) throw uploadError;
+        if(uploadError) {
+          if (uploadError.statusCode === '409' || uploadError.status === 409 || /already exists|duplicate|resource already exists/i.test(uploadError.message || '')) {
+            const duplicateSignatureError = new Error('DUPLICATE_SIGNATURE');
+            duplicateSignatureError.code = 'DUPLICATE_SIGNATURE';
+            throw duplicateSignatureError;
+          }
+          throw uploadError;
+        }
+
         const {error: insertError} = await oathClient.from('participants').insert({
           'Full name': fullName,
           email,
           'signature path': objectPath,
+          signature_sha256: signatureHash,
           language: document.documentElement.lang || 'en',
           'consent given': 'yes'
         });
@@ -400,6 +439,11 @@
             duplicateError.code = '23505';
             throw duplicateError;
           }
+          if (/signature_sha256/i.test(insertError.message || '')) {
+            const duplicateSignatureError = new Error('DUPLICATE_SIGNATURE');
+            duplicateSignatureError.code = 'DUPLICATE_SIGNATURE';
+            throw duplicateSignatureError;
+          }
           throw insertError;
         }
         oathWasSaved = true;
@@ -409,6 +453,7 @@
         try { greetingFile = await createPersonalGreetingCard(fullName); }
         catch (cardError) { console.error('Greeting card generation error:', cardError); status.textContent='Your oath was saved successfully, but the greeting card could not be generated. Please contact the event team.'; throw new Error('Your oath was saved, but the greeting card could not be generated. ' + cardError.message); }
         status.textContent='Thank you, '+fullName+'. Your oath has been saved and your personalised greeting card PNG has been downloaded. You can now share it on WhatsApp.';
+        lockSubmittedSignature();
         const shareButton = document.createElement('button');
         shareButton.type = 'button';
         shareButton.className = 'btn primary';
@@ -427,19 +472,22 @@
         });
         status.appendChild(document.createElement('br'));
         status.appendChild(shareButton);
-        e.currentTarget.reset(); ctx.clearRect(0,0,canvas.width,canvas.height); hasInk=false;
+        // Keep the submitted signature visible and locked; do not clear or allow another submission from this form.
       } catch(err) {
         console.error('Oath submission error:', err);
         if (!oathWasSaved) {
           if (err && (err.code === '23505' || err.message === 'DUPLICATE_OATH_EMAIL')) {
             status.textContent='You have already taken the Five Elements Oath. Thank you for your commitment!';
+          } else if (err && err.code === 'DUPLICATE_SIGNATURE') {
+            status.textContent='This exact signature has already been submitted. Please use your own unique handwritten signature.';
           } else {
             status.textContent='Submission failed: ' + (err && err.message ? err.message : String(err));
           }
         }
         status.classList.add('show');
       } finally {
-        submitBtn.disabled=false; submitBtn.textContent='Submit my oath';
+        if (oathWasSaved) { submitBtn.disabled=true; submitBtn.textContent='Oath submitted'; }
+        else { submitBtn.disabled=false; submitBtn.textContent='Submit my oath'; }
       }
     });
 
