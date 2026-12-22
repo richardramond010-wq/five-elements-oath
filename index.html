@@ -328,11 +328,12 @@
     const oathClient = window.supabase.createClient(window.OATH_SUPABASE_URL, window.OATH_SUPABASE_KEY);
 
     async function createPersonalGreetingCard(fullName) {
-      // The approved artwork is the complete card. Only the participant name is added.
+      // Use the supplied finished artwork and place each participant's name
+      // directly inside the empty red-and-gold banner beneath "My beloved Child".
       const image = new Image();
       const imageReady = new Promise((resolve, reject) => {
         image.onload = resolve;
-        image.onerror = () => reject(new Error('The approved Christmas greeting-card artwork could not be loaded.'));
+        image.onerror = () => reject(new Error('The greeting-card artwork could not be loaded.'));
       });
       image.src = './greeting-card-background.png';
       await imageReady;
@@ -345,37 +346,26 @@
       cardCtx.drawImage(image, 0, 0, card.width, card.height);
 
       const safeName = String(fullName).replace(/[<>]/g, '').replace(/\s+/g, ' ').trim();
-      // Give the participant name its own prominent nameplate in the open sky,
-      // above the greeting. This avoids covering the original heading or message.
-      const centerX = 875;
-      const plateY = 72;
-      const plateH = 36;
-      const maxTextWidth = 650;
+      const centerX = 936;
+      const centerY = 258;
+      const maxTextWidth = 720;
+      let nameFont = 58;
       cardCtx.save();
       cardCtx.textAlign = 'center';
       cardCtx.textBaseline = 'middle';
-      let nameFont = 30;
+      cardCtx.shadowColor = 'rgba(35, 5, 5, 0.85)';
+      cardCtx.shadowBlur = 5;
+      cardCtx.shadowOffsetY = 2;
       cardCtx.font = `bold ${nameFont}px Georgia, serif`;
-      while (cardCtx.measureText(safeName).width > maxTextWidth && nameFont > 17) {
+      while (cardCtx.measureText(safeName).width > maxTextWidth && nameFont > 28) {
         nameFont -= 1;
         cardCtx.font = `bold ${nameFont}px Georgia, serif`;
       }
-      const textWidth = Math.min(maxTextWidth, cardCtx.measureText(safeName).width);
-      const plateWidth = Math.min(730, Math.max(300, textWidth + 58));
-      const plateX = centerX - plateWidth / 2;
-      cardCtx.shadowColor = 'rgba(0, 0, 0, 0.55)';
-      cardCtx.shadowBlur = 9;
-      cardCtx.fillStyle = 'rgba(65, 23, 12, 0.88)';
-      cardCtx.strokeStyle = '#f2c96b';
       cardCtx.lineWidth = 2.5;
-      cardCtx.beginPath();
-      cardCtx.roundRect(plateX, plateY, plateWidth, plateH, 17);
-      cardCtx.fill();
-      cardCtx.stroke();
-      cardCtx.shadowBlur = 0;
+      cardCtx.strokeStyle = '#641b13';
       cardCtx.fillStyle = '#fff0bd';
-      cardCtx.font = `bold ${nameFont}px Georgia, serif`;
-      cardCtx.fillText(safeName, centerX, plateY + plateH / 2 + 1, maxTextWidth);
+      cardCtx.strokeText(safeName, centerX, centerY, maxTextWidth);
+      cardCtx.fillText(safeName, centerX, centerY, maxTextWidth);
       cardCtx.restore();
 
       const blob = await new Promise(resolve => card.toBlob(resolve, 'image/png'));
