@@ -452,9 +452,9 @@
       cardCtx.fillStyle = '#542018';
 
       const missionText = personalMission.replace(/^My child,\s*/i, '');
-      let missionFont = 18;
+      let missionFont = 23;
       let missionLines = [];
-      const missionMaxWidth = 620;
+      const missionMaxWidth = 660;
 
       const makeMissionLines = (fontSize) => {
         cardCtx.font = `bold ${fontSize}px Georgia, serif`;
@@ -475,12 +475,12 @@
       };
 
       missionLines = makeMissionLines(missionFont);
-      while (missionLines.length > 3 && missionFont > 14) {
+      while (missionLines.length > 3 && missionFont > 18) {
         missionFont -= 1;
         missionLines = makeMissionLines(missionFont);
       }
       cardCtx.font = `bold ${missionFont}px Georgia, serif`;
-      const missionLineHeight = missionFont + 5;
+      const missionLineHeight = missionFont + 6;
       const missionStartY = 663 - ((missionLines.length - 1) * missionLineHeight) / 2;
       missionLines.forEach((line, index) => {
         cardCtx.fillText(line, 900, missionStartY + index * missionLineHeight, missionMaxWidth);
