@@ -346,9 +346,10 @@
       cardCtx.drawImage(image, 0, 0, card.width, card.height);
 
       const safeName = String(fullName).replace(/[<>]/g, '').replace(/\s+/g, ' ').trim();
-      const centerX = 900;
-      const centerY = 241;
-      const maxTextWidth = 720;
+      // Exact centre of the red-and-gold name banner in the 1536 × 1024 card.
+      const centerX = 891;
+      const centerY = 242;
+      const maxTextWidth = 700;
       let nameFont = 58;
       cardCtx.save();
       cardCtx.textAlign = 'center';
