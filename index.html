@@ -441,26 +441,23 @@
       }
       const personalMission = shuffledMissions[0];
 
-      // Add the personal mission in the narrow open space above the element icons.
-      // Keep the original artwork and all existing card wording visible.
+      // Place the mission on one compact line in the clear gap below the
+      // main paragraph and above the closing blessing. Do not cover artwork,
+      // the closing blessing, or the Five Elements icons.
       cardCtx.save();
       cardCtx.textAlign = 'center';
       cardCtx.textBaseline = 'middle';
-      cardCtx.shadowColor = 'rgba(35, 5, 5, 0.8)';
-      cardCtx.shadowBlur = 3;
-      cardCtx.shadowOffsetY = 1;
-      cardCtx.fillStyle = '#8a241d';
-      cardCtx.font = 'bold 18px Georgia, serif';
-      cardCtx.fillText('A PERSONAL MISSION FOR YOU', 935, 790, 900);
-
-      cardCtx.fillStyle = '#302016';
+      cardCtx.shadowColor = 'rgba(255, 248, 225, 0.95)';
+      cardCtx.shadowBlur = 5;
+      cardCtx.fillStyle = '#7b211b';
+      const missionLine = 'A PERSONAL MISSION: ' + personalMission.replace(/^My child,\s*/i, '');
       let missionFont = 17;
       cardCtx.font = `bold ${missionFont}px Georgia, serif`;
-      while (cardCtx.measureText(personalMission).width > 940 && missionFont > 13) {
+      while (cardCtx.measureText(missionLine).width > 930 && missionFont > 12) {
         missionFont -= 1;
         cardCtx.font = `bold ${missionFont}px Georgia, serif`;
       }
-      cardCtx.fillText(personalMission, 935, 817, 940);
+      cardCtx.fillText(missionLine, 935, 665, 930);
       cardCtx.restore();
 
       const blob = await new Promise(resolve => card.toBlob(resolve, 'image/png'));
