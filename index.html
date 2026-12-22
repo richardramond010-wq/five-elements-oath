@@ -335,7 +335,7 @@
         image.onload = resolve;
         image.onerror = () => reject(new Error('The greeting-card artwork could not be loaded.'));
       });
-      image.src = './greeting-card-background.png';
+      image.src = './greeting-card-background-new.png';
       await imageReady;
 
       const card = document.createElement('canvas');
@@ -346,8 +346,8 @@
       cardCtx.drawImage(image, 0, 0, card.width, card.height);
 
       const safeName = String(fullName).replace(/[<>]/g, '').replace(/\s+/g, ' ').trim();
-      const centerX = 936;
-      const centerY = 258;
+      const centerX = 900;
+      const centerY = 241;
       const maxTextWidth = 720;
       let nameFont = 58;
       cardCtx.save();
@@ -441,23 +441,50 @@
       }
       const personalMission = shuffledMissions[0];
 
-      // Place the mission on one compact line in the clear gap below the
-      // main paragraph and above the closing blessing. Do not cover artwork,
-      // the closing blessing, or the Five Elements icons.
+      // The artwork already contains the heading "My Special Mission for You".
+      // Add only the shuffled task inside the empty gold-framed mission panel.
+      // Wrap it neatly so it never touches the frame or the surrounding blessings.
       cardCtx.save();
       cardCtx.textAlign = 'center';
       cardCtx.textBaseline = 'middle';
-      cardCtx.shadowColor = 'rgba(255, 248, 225, 0.95)';
-      cardCtx.shadowBlur = 5;
-      cardCtx.fillStyle = '#7b211b';
-      const missionLine = 'A PERSONAL MISSION: ' + personalMission.replace(/^My child,\s*/i, '');
-      let missionFont = 17;
-      cardCtx.font = `bold ${missionFont}px Georgia, serif`;
-      while (cardCtx.measureText(missionLine).width > 930 && missionFont > 12) {
+      cardCtx.shadowColor = 'rgba(255, 250, 232, 0.95)';
+      cardCtx.shadowBlur = 2;
+      cardCtx.fillStyle = '#542018';
+
+      const missionText = personalMission.replace(/^My child,\s*/i, '');
+      let missionFont = 18;
+      let missionLines = [];
+      const missionMaxWidth = 620;
+
+      const makeMissionLines = (fontSize) => {
+        cardCtx.font = `bold ${fontSize}px Georgia, serif`;
+        const words = missionText.split(/\s+/);
+        const lines = [];
+        let line = '';
+        for (const word of words) {
+          const candidate = line ? line + ' ' + word : word;
+          if (line && cardCtx.measureText(candidate).width > missionMaxWidth) {
+            lines.push(line);
+            line = word;
+          } else {
+            line = candidate;
+          }
+        }
+        if (line) lines.push(line);
+        return lines;
+      };
+
+      missionLines = makeMissionLines(missionFont);
+      while (missionLines.length > 3 && missionFont > 14) {
         missionFont -= 1;
-        cardCtx.font = `bold ${missionFont}px Georgia, serif`;
+        missionLines = makeMissionLines(missionFont);
       }
-      cardCtx.fillText(missionLine, 935, 665, 930);
+      cardCtx.font = `bold ${missionFont}px Georgia, serif`;
+      const missionLineHeight = missionFont + 5;
+      const missionStartY = 663 - ((missionLines.length - 1) * missionLineHeight) / 2;
+      missionLines.forEach((line, index) => {
+        cardCtx.fillText(line, 900, missionStartY + index * missionLineHeight, missionMaxWidth);
+      });
       cardCtx.restore();
 
       const blob = await new Promise(resolve => card.toBlob(resolve, 'image/png'));
