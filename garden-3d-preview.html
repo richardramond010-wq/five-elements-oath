@@ -14,7 +14,7 @@
   .panel{padding:7px 9px;font-size:11px}
   .count{font-size:22px}
   .controls{bottom:max(14px,env(safe-area-inset-bottom));left:auto;right:12px;transform:none;width:min(292px,calc(100vw - 24px));max-width:calc(100vw - 24px);flex-direction:column;align-items:stretch;gap:7px}
-  #gardenSearch{width:100%!important;max-width:100%!important;min-width:0!important;flex:0 0 auto;padding:8px!important}
+  #gardenSearch{position:relative!important;inset:auto!important;transform:none!important;display:block;width:100%!important;max-width:100%!important;min-width:0!important;flex:0 0 auto;align-self:stretch;padding:8px!important}
   #gardenSearch label{font-size:12px!important}
   #gardenSearch input{padding:9px!important;font-size:14px!important}
   #searchResults{max-height:12vh!important;overflow:auto!important;margin-top:3px!important}
@@ -126,18 +126,39 @@ const bloomAudio = new Audio('./falling-splashing-flowering-gentle.wav');
 bloomAudio.preload = 'auto';
 bloomAudio.volume = 0.9;
 let bloomAudioUnlocked = false;
+let pendingBloomSounds = 0;
+function playBloomRecording(){
+  // Use a fresh audio element per registration so simultaneous registrations
+  // do not cut one another off. The source remains the supplied WAV recording.
+  const sound = bloomAudio.cloneNode();
+  sound.volume = 0.9;
+  sound.preload = 'auto';
+  sound.play().catch(err=>console.warn('Bloom audio could not play:',err));
+}
 async function unlockBloomAudio(){
   if(bloomAudioUnlocked) return;
-  try { bloomAudio.muted=true; await bloomAudio.play(); bloomAudio.pause(); bloomAudio.currentTime=0; bloomAudio.muted=false; bloomAudioUnlocked=true; }
-  catch(err){ bloomAudio.muted=false; console.warn('Browser is waiting for a user interaction before audio playback:',err); }
+  try {
+    bloomAudio.muted=true;
+    await bloomAudio.play();
+    bloomAudio.pause(); bloomAudio.currentTime=0; bloomAudio.muted=false;
+    bloomAudioUnlocked=true;
+    const queued=pendingBloomSounds; pendingBloomSounds=0;
+    for(let i=0;i<queued;i++) playBloomRecording();
+  } catch(err){
+    bloomAudio.muted=false;
+    console.warn('Browser has not permitted audio yet:',err);
+  }
 }
+// Browsers require one ordinary visitor gesture before scripted audio can play.
+// No sound toggle is shown; queued registration sounds play after that gesture.
 ['pointerdown','touchstart','keydown'].forEach(type=>document.addEventListener(type,unlockBloomAudio,{once:true,capture:true}));
 const dropGeo=new THREE.SphereGeometry(0.16,16,12);
 const dropMat=new THREE.MeshPhysicalMaterial({color:0x9be5f4,roughness:0.08,metalness:0.02,transparent:true,opacity:0.92,clearcoat:1,clearcoatRoughness:0.05});
 const splashMat=new THREE.MeshBasicMaterial({color:0xc8f4ef,transparent:true,opacity:0.75,side:THREE.DoubleSide});
 function triggerDropToBloom(plant){
-  // Play the complete supplied recording automatically as each drop begins.
-  try { bloomAudio.pause(); bloomAudio.currentTime=0; bloomAudio.muted=false; bloomAudio.play().catch(err=>console.warn(' playback blocked until the first page interaction:',err)); } catch(err) { console.warn(err); }
+  // Play the supplied recording automatically as each drop begins.
+  // If this registration arrives before the visitor's first gesture, queue it.
+  if(bloomAudioUnlocked) playBloomRecording(); else pendingBloomSounds++;
   const drop=new THREE.Mesh(dropGeo,dropMat.clone());
   drop.scale.set(0.78,1.35,0.78);
   drop.position.set(plant.position.x,15,plant.position.z);
