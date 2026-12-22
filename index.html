@@ -327,7 +327,7 @@
     if (!window.supabase || !window.OATH_SUPABASE_URL || !window.OATH_SUPABASE_KEY) throw new Error('Supabase configuration is missing.');
     const oathClient = window.supabase.createClient(window.OATH_SUPABASE_URL, window.OATH_SUPABASE_KEY);
 
-    async function createPersonalGreetingCard(fullName) {
+    async function createPersonalGreetingCard(fullName, email) {
       // Use the supplied finished artwork and place each participant's name
       // directly inside the empty red-and-gold banner beneath "My beloved Child".
       const image = new Image();
@@ -366,6 +366,101 @@
       cardCtx.fillStyle = '#fff0bd';
       cardCtx.strokeText(safeName, centerX, centerY, maxTextWidth);
       cardCtx.fillText(safeName, centerX, centerY, maxTextWidth);
+      cardCtx.restore();
+
+      // Choose one of 50 personal missions using a participant-specific shuffle.
+      // The same email always receives the same mission when the card is regenerated.
+      const personalMissions = [
+        'My child, save water today and encourage someone else to do the same.',
+        'My child, plant a native sapling and care for it as it grows.',
+        'My child, keep one place around you free from plastic and litter.',
+        'My child, carry a reusable bottle and refuse single-use plastic.',
+        'My child, switch off unused lights and use energy thoughtfully.',
+        'My child, leave clean drinking water outside for birds on a warm day.',
+        'My child, walk or cycle for one short journey instead of using a vehicle.',
+        'My child, nurture a plant and protect the soil around its roots.',
+        'My child, thank someone who works to protect nature.',
+        'My child, listen patiently to someone who feels forgotten.',
+        'My child, share a meal or help someone who is in need.',
+        'My child, make peace after a disagreement and choose kindness.',
+        'My child, learn the name of a local tree and share it with a friend.',
+        'My child, avoid wasting food today and save what can be used.',
+        'My child, spend a quiet moment outdoors and renew your promise to care.',
+        'My child, keep waste away from a nearby pond, river or water source.',
+        'My child, encourage your family to care for the environment.',
+        'My child, do one thoughtful act without expecting anything in return.',
+        'My child, help keep the air clean by avoiding unnecessary burning.',
+        'My child, make one small green improvement at home or school.',
+        'My child, repair or reuse one useful item instead of throwing it away.',
+        'My child, separate wet and dry waste correctly today.',
+        'My child, pick up litter safely and place it in the proper bin.',
+        'My child, teach a younger person why every drop of water matters.',
+        'My child, take a cloth bag when you go shopping.',
+        'My child, protect a tree and never damage its branches for fun.',
+        'My child, grow a small herb or vegetable and care for it.',
+        'My child, use both sides of paper before recycling it.',
+        'My child, turn off the tap while brushing your teeth.',
+        'My child, check for leaking taps and tell someone who can fix them.',
+        'My child, keep your street or shared space clean with your neighbours.',
+        'My child, choose a plant-based meal today if it is suitable for you.',
+        'My child, appreciate a farmer and the work behind the food you eat.',
+        'My child, avoid disturbing birds and other animals where they live.',
+        'My child, make a simple bird-friendly corner with safe water and care.',
+        'My child, use daylight whenever possible instead of switching on lights.',
+        'My child, unplug a charger or device when it is not being used.',
+        'My child, learn one way to protect the five elements and share it.',
+        'My child, encourage a friend to join the Five Elements Oath in action.',
+        'My child, spend ten minutes caring for a plant or garden.',
+        'My child, choose kindness in your words, even when you feel upset.',
+        'My child, call or visit someone who may be feeling lonely.',
+        'My child, thank a person who keeps your surroundings clean.',
+        'My child, share your knowledge about reducing plastic waste.',
+        'My child, use water carefully while washing and cleaning.',
+        'My child, keep chemicals and oils away from drains and waterways.',
+        'My child, notice the beauty of the sky and treat all life with respect.',
+        'My child, help organise a small cleanliness or tree-care activity.',
+        'My child, choose one daily habit that creates less waste and keep it.',
+        'My child, protect a patch of green space and encourage others to do so.',
+      ];
+      const identity = String(email || fullName).trim().toLowerCase();
+      let missionHash = 0;
+      for (let i = 0; i < identity.length; i++) {
+        missionHash = ((missionHash << 5) - missionHash + identity.charCodeAt(i)) | 0;
+      }
+      // Seeded Fisher-Yates shuffle: shuffled differently for each participant,
+      // while remaining stable for that participant on future card generations.
+      let shuffleSeed = missionHash >>> 0;
+      const seededRandom = () => {
+        shuffleSeed = (shuffleSeed * 1664525 + 1013904223) >>> 0;
+        return shuffleSeed / 4294967296;
+      };
+      const shuffledMissions = [...personalMissions];
+      for (let i = shuffledMissions.length - 1; i > 0; i--) {
+        const j = Math.floor(seededRandom() * (i + 1));
+        [shuffledMissions[i], shuffledMissions[j]] = [shuffledMissions[j], shuffledMissions[i]];
+      }
+      const personalMission = shuffledMissions[0];
+
+      // Add the personal mission in the narrow open space above the element icons.
+      // Keep the original artwork and all existing card wording visible.
+      cardCtx.save();
+      cardCtx.textAlign = 'center';
+      cardCtx.textBaseline = 'middle';
+      cardCtx.shadowColor = 'rgba(35, 5, 5, 0.8)';
+      cardCtx.shadowBlur = 3;
+      cardCtx.shadowOffsetY = 1;
+      cardCtx.fillStyle = '#8a241d';
+      cardCtx.font = 'bold 18px Georgia, serif';
+      cardCtx.fillText('A PERSONAL MISSION FOR YOU', 935, 790, 900);
+
+      cardCtx.fillStyle = '#302016';
+      let missionFont = 17;
+      cardCtx.font = `bold ${missionFont}px Georgia, serif`;
+      while (cardCtx.measureText(personalMission).width > 940 && missionFont > 13) {
+        missionFont -= 1;
+        cardCtx.font = `bold ${missionFont}px Georgia, serif`;
+      }
+      cardCtx.fillText(personalMission, 935, 817, 940);
       cardCtx.restore();
 
       const blob = await new Promise(resolve => card.toBlob(resolve, 'image/png'));
@@ -422,7 +517,7 @@
         status.textContent='Your oath has been submitted successfully. Your personalised Christmas blessing card is being prepared.';
         status.classList.add('show');
         let greetingFile;
-        try { greetingFile = await createPersonalGreetingCard(fullName); }
+        try { greetingFile = await createPersonalGreetingCard(fullName, email); }
         catch (cardError) { console.error('Greeting card generation error:', cardError); status.textContent='Your oath was saved successfully, but the greeting card could not be generated. Please contact the event team.'; throw new Error('Your oath was saved, but the greeting card could not be generated. ' + cardError.message); }
         status.textContent='Thank you, '+fullName+'. Your oath has been saved and your personalised greeting card PNG has been downloaded. You can now share it on WhatsApp.';
         const shareButton = document.createElement('button');
