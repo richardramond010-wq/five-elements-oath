@@ -441,24 +441,22 @@
       }
       const personalMission = shuffledMissions[0];
 
-      // The artwork already contains the heading "My Special Mission for You".
-      // Add only the shuffled task inside the empty gold-framed mission panel.
-      // Wrap it neatly so it never touches the frame or the surrounding blessings.
+      // Render the selected personal task clearly inside the empty mission panel.
+      // Keep the heading in the artwork and draw the task in the panel's centre.
       cardCtx.save();
       cardCtx.textAlign = 'center';
       cardCtx.textBaseline = 'middle';
-      cardCtx.shadowColor = 'rgba(255, 250, 232, 0.95)';
+      cardCtx.shadowColor = 'rgba(255, 250, 232, 0.98)';
       cardCtx.shadowBlur = 2;
       cardCtx.fillStyle = '#542018';
 
-      const missionText = personalMission.replace(/^My child,\s*/i, '');
-      let missionFont = 23;
-      let missionLines = [];
-      const missionMaxWidth = 660;
+      const missionText = personalMission.replace(/^My child,\\s*/i, '');
+      const missionMaxWidth = 700;
+      let missionFont = 25;
 
-      const makeMissionLines = (fontSize) => {
+      const wrapMission = (fontSize) => {
         cardCtx.font = `bold ${fontSize}px Georgia, serif`;
-        const words = missionText.split(/\s+/);
+        const words = missionText.split(/\\s+/);
         const lines = [];
         let line = '';
         for (const word of words) {
@@ -474,14 +472,15 @@
         return lines;
       };
 
-      missionLines = makeMissionLines(missionFont);
-      while (missionLines.length > 3 && missionFont > 18) {
+      let missionLines = wrapMission(missionFont);
+      while (missionLines.length > 3 && missionFont > 19) {
         missionFont -= 1;
-        missionLines = makeMissionLines(missionFont);
+        missionLines = wrapMission(missionFont);
       }
       cardCtx.font = `bold ${missionFont}px Georgia, serif`;
-      const missionLineHeight = missionFont + 6;
-      const missionStartY = 663 - ((missionLines.length - 1) * missionLineHeight) / 2;
+      const missionLineHeight = missionFont + 8;
+      const missionCenterY = 670;
+      const missionStartY = missionCenterY - ((missionLines.length - 1) * missionLineHeight) / 2;
       missionLines.forEach((line, index) => {
         cardCtx.fillText(line, 900, missionStartY + index * missionLineHeight, missionMaxWidth);
       });
