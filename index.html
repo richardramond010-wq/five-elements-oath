@@ -122,38 +122,50 @@
       .language-control select { font-size:11px; padding:5px 6px; }
     }
 
-  </style>
 
-<style>
-.video-gallery{padding:90px 0;background:linear-gradient(180deg,#0b1d2b,#102b2b)}.video-gallery .intro{margin:0 auto 34px;text-align:center}.video-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:22px}.video-card{background:rgba(255,255,255,.055);border:1px solid rgba(226,190,123,.35);border-radius:12px;padding:12px;min-width:0}.video-card h3{font-family:'Cormorant Garamond',serif;color:#f0d59d;font-size:25px;margin:12px 4px 3px}.video-card p{color:#d5dedb;font-size:13px;margin:0 4px 6px}.video-poster{display:block;position:relative;width:100%;padding:0;border:0;border-radius:8px;overflow:hidden;background:#071526;cursor:pointer;aspect-ratio:16/9}.video-poster img{width:100%;height:100%;object-fit:cover;display:block;transition:transform .3s}.video-poster:hover img{transform:scale(1.035)}.play-mark{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:58px;height:58px;border-radius:50%;display:grid;place-items:center;background:#071526cc;color:#f4d99f;border:1px solid #f4d99f;font-size:22px;padding-left:3px}.video-player{margin:28px auto 0;max-width:900px;text-align:center}.video-player video{width:100%;max-height:70vh;background:#000;border-radius:10px}.video-player .btn{margin-top:12px}@media(max-width:800px){.video-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}.video-gallery{padding:58px 0}}@media(max-width:480px){.video-grid{grid-template-columns:1fr}.video-card{padding:10px}}
-</style>
+    /* Integrated story videos: one player immediately after each matching story. */
+    .element-stories{display:block;max-width:900px;margin:28px auto 0}
+    .element-stories .voice-card{margin:28px 0 0;padding:30px 34px}
+    .video-player{position:relative;max-width:900px;margin:16px auto 38px;border:1px solid rgba(229,189,112,.38);border-radius:16px;overflow:hidden;background:#020914;box-shadow:0 18px 50px rgba(0,0,0,.25);aspect-ratio:16/9}
+    .video-player video{display:block;width:100%;height:100%;object-fit:contain;background:#020914}
+    .video-error{position:absolute;left:12px;right:12px;bottom:8px;margin:0;padding:8px 12px;text-align:center;color:#fff;background:rgba(120,25,25,.85);border-radius:8px;font-size:13px;z-index:3}.video-play{position:absolute;inset:0;margin:auto;border:0;background:linear-gradient(180deg,transparent 35%,rgba(0,0,0,.62));color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;cursor:pointer;font:600 14px 'DM Sans',sans-serif;letter-spacing:.04em}
+    .video-play span{width:76px;height:76px;border-radius:50%;display:grid;place-items:center;padding-left:5px;background:rgba(229,189,112,.95);color:#142238;font-size:30px;box-shadow:0 0 0 10px rgba(229,189,112,.18)}
+    .video-play b{padding:7px 13px;border-radius:30px;background:rgba(0,0,0,.45)}
+    .video-player.is-playing .video-play{display:none}
+    .video-player.final-video{margin-top:28px}
+    .hero-content .actions{display:none!important}
+    @media(max-width:700px){.element-stories .voice-card{padding:23px 20px;margin-top:22px}.video-player{border-radius:10px;margin-bottom:28px}.video-play span{width:60px;height:60px;font-size:24px}}
+
+  </style>
 </head>
 <body>
-  <nav class="nav"><div class="wrap navin"><a class="brand" href="#home">A Drop from Heaven</a><div class="links"><a href="#story" data-en="Our Story">Our Story</a><a href="#elements" data-en="Creation">Creation</a><a href="#videos">Videos</a><a href="#oath" data-en="Take the Oath">Take the Oath</a><label class="language-control"><span class="sr-only">Choose language</span><select id="languageSelect" aria-label="Choose language"><option value="en">English</option><option value="ta">தமிழ்</option><option value="hi">हिन्दी</option></select></label></div></div></nav>
+  <nav class="nav"><div class="wrap navin"><a class="brand" href="#home">A Drop from Heaven</a><div class="links"><a href="#story" data-en="Our Story">Our Story</a><a href="#story" data-en="Creation">Creation</a><a href="#oath" data-en="Take the Oath">Take the Oath</a><a href="/garden-3d-preview.html">SJC Hope Garden</a><label class="language-control"><span class="sr-only">Choose language</span><select id="languageSelect" aria-label="Choose language"><option value="en">English</option><option value="ta">தமிழ்</option><option value="hi">हिन्दी</option></select></label></div></div></nav>
   <main>
     <header class="hero" id="home">
-      <img class="hero-art" src="assets/hope-garden-hero.webp" alt="Child Jesus resting in a luminous flower within a raindrop, surrounded by the beauty of creation" />
-      <div class="wrap"><div class="hero-content"><div class="eyebrow">A Christmas-inspired public pledge</div><div class="actions"><a class="btn primary" href="#oath">Take the Oath</a><a class="btn secondary" href="#story">Discover the Story</a><a class="btn secondary" href="/garden-3d-preview.html">Visit SJC Hope Garden</a></div><p>A shared promise to cherish life, care for one another, and protect the wonder of creation.</p></div></div>
+      <img class="hero-art" src="assets/hope-garden-hero.webp" alt="A Drop from Heaven, A Blossom of Hope — the Nativity surrounded by the beauty of the five elements" />
+      <div class="wrap"><div class="hero-content"><div class="eyebrow">A Christmas-inspired public pledge</div><p>A shared promise to cherish life, care for one another, and protect the wonder of creation.</p></div></div>
     </header>
     <section id="story" class="story-narrative">
   <div class="wrap">
-    <div class="section-kicker">A story of creation, care and hope</div>
-    <h2 class="section-title">A World Entrusted to Us</h2>
-    <p class="story-intro">Listen closely. Creation has a story to tell—and every part of it is asking humanity to remember the gift it was given.</p>
-
     <article class="story-chapter creator">
       <span class="chapter-label">THE CREATOR</span>
       <h3>“I made this world for all.”</h3>
       <p>“I spread the heavens with stars, shaped the land with mountains and valleys, filled the waters with life, and breathed beauty into every living thing. I gave you rivers to drink from, air to breathe, soil to grow your food, fire to bring warmth, and a universe to wonder at.</p>
       <p>I did not make this world for one person, one people, or one generation alone. I made it to be shared. I entrusted it to your care—not to be exhausted, polluted or destroyed.”</p>
     </article>
+    <div class="video-player" data-file="Creator.mp4" data-poster="creator-poster.webp" aria-label="Creator video"><video controls playsinline preload="none" poster="assets/creator-poster.webp"><source src="https://fjxoflztqonwdbtyoaef.supabase.co/storage/v1/object/public/hope-garden-videos/Creator.mp4" type="video/mp4">Your browser does not support HTML5 video.</video><button class="video-play" type="button" aria-label="Play Creator video"><span>▶</span><b>Play Creator video</b></button></div>
 
-    <div class="voice-grid">
+    <div class="element-stories">
       <article class="voice-card water"><span class="voice-name">WATER</span><h3>“I gave life. Why do you poison me?”</h3><p>“I travelled as rivers, rested in lakes and fell as rain. I nourished fields, forests, animals and people. Now plastic chokes my currents, chemicals cloud my waters, and careless waste steals life from the places I once sustained. Will you remember that every drop is precious?”</p></article>
+      <div class="video-player" data-file="Water.mp4"><video controls playsinline preload="none" poster="assets/water-poster.webp"><source src="https://fjxoflztqonwdbtyoaef.supabase.co/storage/v1/object/public/hope-garden-videos/Water.mp4" type="video/mp4">Your browser does not support HTML5 video.</video><button class="video-play" type="button" aria-label="Play Water video"><span>▶</span><b>Play Water video</b></button></div>
       <article class="voice-card air"><span class="voice-name">AIR</span><h3>“I am the breath you share.”</h3><p>“I carried the morning breeze, the scent of flowers and the songs of birds. Now smoke darkens the skies and pollution enters the lungs of the young and old. You cannot live apart from me. Will you protect the breath of every living being?”</p></article>
+      <div class="video-player" data-file="Air.mp4"><video controls playsinline preload="none" poster="assets/air-poster.webp"><source src="https://fjxoflztqonwdbtyoaef.supabase.co/storage/v1/object/public/hope-garden-videos/Air.mp4" type="video/mp4">Your browser does not support HTML5 video.</video><button class="video-play" type="button" aria-label="Play Air video"><span>▶</span><b>Play Air video</b></button></div>
       <article class="voice-card fire"><span class="voice-name">FIRE</span><h3>“I was given to warm, not to ravage.”</h3><p>“I brought warmth, light and energy into your lives. But when carelessness turns me loose, forests burn, homes are lost and creatures flee. Use my power with wisdom. Let light guide you; do not let destruction define you.”</p></article>
+      <div class="video-player" data-file="Fire.mp4"><video controls playsinline preload="none" poster="assets/fire-poster.webp"><source src="https://fjxoflztqonwdbtyoaef.supabase.co/storage/v1/object/public/hope-garden-videos/Fire.mp4" type="video/mp4">Your browser does not support HTML5 video.</video><button class="video-play" type="button" aria-label="Play Fire video"><span>▶</span><b>Play Fire video</b></button></div>
       <article class="voice-card land"><span class="voice-name">LAND</span><h3>“I am the home beneath your feet.”</h3><p>“I offered fertile soil, sheltering trees and room for countless lives to flourish. Yet forests fall, habitats disappear and waste is left upon my body. When you wound the land, you wound the home we share. Will you help it bloom again?”</p></article>
+      <div class="video-player" data-file="Land.mp4"><video controls playsinline preload="none" poster="assets/land-poster.webp"><source src="https://fjxoflztqonwdbtyoaef.supabase.co/storage/v1/object/public/hope-garden-videos/Land.mp4" type="video/mp4">Your browser does not support HTML5 video.</video><button class="video-play" type="button" aria-label="Play Land video"><span>▶</span><b>Play Land video</b></button></div>
       <article class="voice-card space"><span class="voice-name">SPACE</span><h3>“Look up. Remember how small and connected you are.”</h3><p>“I hold the stars, the moon, the planets and mysteries beyond your reach. I invite you to wonder, to learn and to look beyond yourself. Do not let the pursuit of progress make you forget the one living world that is your home.”</p></article>
+      <div class="video-player" data-file="Space.mp4"><video controls playsinline preload="none" poster="assets/space-poster.webp"><source src="https://fjxoflztqonwdbtyoaef.supabase.co/storage/v1/object/public/hope-garden-videos/Space.mp4" type="video/mp4">Your browser does not support HTML5 video.</video><button class="video-play" type="button" aria-label="Play Space video"><span>▶</span><b>Play Space video</b></button></div>
     </div>
 
     <article class="story-chapter humanity">
@@ -169,6 +181,7 @@
       <p>Into a world that needs compassion, the birth of Jesus brings a message of love, humility, sacrifice and hope. Like a raindrop resting on a flower, that hope reminds us that what is wounded can be nurtured, what is neglected can be cared for, and what has been damaged can begin to heal.</p>
       <p>The Child in the manger calls us not only to celebrate, but to live with kindness: to care for one another, to protect the vulnerable, and to respect the wonder of creation.</p>
     </article>
+    <div class="video-player final-video" data-file="Final.mp4"><video controls playsinline preload="none" poster="assets/final-poster.webp"><source src="https://fjxoflztqonwdbtyoaef.supabase.co/storage/v1/object/public/hope-garden-videos/Final.mp4" type="video/mp4">Your browser does not support HTML5 video.</video><button class="video-play" type="button" aria-label="Play closing video"><span>▶</span><b>Play closing video</b></button></div>
 
     <div class="story-ending">
       <p class="chapter-label">OUR PROMISE</p>
@@ -178,18 +191,8 @@
     </div>
   </div>
 </section>
-<section class="elements" id="elements"><div class="wrap"><div class="section-kicker">One creation, woven together</div><h2 class="section-title">Five expressions of one world.</h2><p class="intro">The elements are not separate symbols in our story. They meet in the flowing river, the moving breeze, the warmth of light, the living soil and the infinite heavens.</p><div class="element-grid"><article class="element water"><div class="symbol">≈</div><h3>Water</h3><p>The gift that nourishes and renews life.</p></article><article class="element air"><div class="symbol">〰</div><h3>Air</h3><p>The unseen breath that sustains every living being.</p></article><article class="element fire"><div class="symbol">✧</div><h3>Fire</h3><p>The warmth and light that guide and transform.</p></article><article class="element land"><div class="symbol">❧</div><h3>Land</h3><p>The fertile home that roots and feeds life.</p></article><article class="element space"><div class="symbol">✦</div><h3>Space</h3><p>The vast wonder that holds our shared existence.</p></article></div></div></section>
-    
-<section class="video-gallery" id="videos"><div class="wrap"><div class="section-kicker">Watch the story unfold</div><h2 class="section-title">Creation, The Five Elements & A Drop of Hope</h2><p class="intro">Watch the opening creation sequence, hear the five elements, and end with a drop of hope.</p><div class="video-grid">
-<article class="video-card"><button class="video-poster" type="button" data-video="videos/creation.mp4" aria-label="Play Creation video"><img src="assets/creation-thumbnail.webp" alt="Creation video thumbnail"><span class="play-mark">▶</span></button><h3>Creation</h3><p>The universe, the gift of life and the world entrusted to us.</p></article>
-<article class="video-card"><button class="video-poster" type="button" data-video="videos/water.mp4" aria-label="Play Water video"><img src="assets/water-thumbnail.webp" alt="Water element video thumbnail"><span class="play-mark">▶</span></button><h3>Water</h3><p>Water — one part of our shared creation.</p></article>
-<article class="video-card"><button class="video-poster" type="button" data-video="videos/air.mp4" aria-label="Play Air video"><img src="assets/air-thumbnail.webp" alt="Air element video thumbnail"><span class="play-mark">▶</span></button><h3>Air</h3><p>Air — one part of our shared creation.</p></article>
-<article class="video-card"><button class="video-poster" type="button" data-video="videos/fire.mp4" aria-label="Play Fire video"><img src="assets/fire-thumbnail.webp" alt="Fire element video thumbnail"><span class="play-mark">▶</span></button><h3>Fire</h3><p>Fire — one part of our shared creation.</p></article>
-<article class="video-card"><button class="video-poster" type="button" data-video="videos/land.mp4" aria-label="Play Land video"><img src="assets/land-thumbnail.webp" alt="Land element video thumbnail"><span class="play-mark">▶</span></button><h3>Land</h3><p>Land — one part of our shared creation.</p></article>
-<article class="video-card"><button class="video-poster" type="button" data-video="videos/space.mp4" aria-label="Play Space video"><img src="assets/space-thumbnail.webp" alt="Space element video thumbnail"><span class="play-mark">▶</span></button><h3>Space</h3><p>Space — one part of our shared creation.</p></article>
-<article class="video-card"><button class="video-poster" type="button" data-video="videos/drop-of-hope.mp4" aria-label="Play A Drop of Hope video"><img src="assets/hope-thumbnail.webp" alt="A drop of hope video thumbnail"><span class="play-mark">▶</span></button><h3>A Drop of Hope</h3><p>A final image of renewal, care and hope.</p></article>
-</div><div class="video-player" id="videoPlayer" hidden><video id="elementVideo" controls playsinline preload="metadata"></video><button class="btn secondary" type="button" id="closeVideo">Close video</button></div></div></section>
-<section class="pledge" id="oath"><div class="wrap"><div style="text-align:center"><div class="section-kicker">Make your promise</div><h2 class="section-title">The Oath of One Creation</h2><p class="intro" style="margin:0 auto">Read the pledge, enter your details and sign below. Your signature is a personal expression of commitment.</p></div><div class="pledge-box"><div class="pledge-text"><p>I pledge to honour the gift of life and to treat every person with dignity, kindness and compassion.</p><p>I promise to care for the world we share: to protect its waters, keep its air clean, use energy responsibly, nurture the land and respect the wonders of the universe.</p><p>Inspired by the love and hope represented by the Child Jesus, I will choose peace over harm, care over indifference and responsibility over neglect.</p><p><strong>I am one person, but my promise matters. Together, our actions can help create a more compassionate and sustainable world.</strong></p></div><div class="signature-wrap"><form id="oathForm"><div class="field-grid"><div class="field"><label for="fullName">Full name</label><input id="fullName" name="fullName" autocomplete="name" required maxlength="100" placeholder="Enter your full name"></div><div class="field"><label for="email">Email address</label><input id="email" name="email" type="email" autocomplete="email" required maxlength="160" placeholder="name@example.com"></div></div><div class="sig-head"><label for="signature">Your handwritten signature</label><button class="clear" type="button" id="clearSignature">Clear signature</button></div><div class="canvas-shell"><canvas id="signature" aria-label="Draw your signature here"></canvas></div><label class="consent"><input id="agree" type="checkbox" required><span>I have read the oath and freely make this pledge. I agree that my signature may be included in the initiative's collective signature artwork.</span></label><button class="btn primary" type="submit">Submit my oath</button><div class="status" id="status" role="status"></div></form></div></div></div></section>
+
+    <section class="pledge" id="oath"><div class="wrap"><div style="text-align:center"><div class="section-kicker">Make your promise</div><h2 class="section-title">The Oath of One Creation</h2><p class="intro" style="margin:0 auto">Read the pledge, enter your details and sign below. Your signature is a personal expression of commitment.</p></div><div class="pledge-box"><div class="pledge-text"><p>I pledge to honour the gift of life and to treat every person with dignity, kindness and compassion.</p><p>I promise to care for the world we share: to protect its waters, keep its air clean, use energy responsibly, nurture the land and respect the wonders of the universe.</p><p>Inspired by the love and hope represented by the Child Jesus, I will choose peace over harm, care over indifference and responsibility over neglect.</p><p><strong>I am one person, but my promise matters. Together, our actions can help create a more compassionate and sustainable world.</strong></p></div><div class="signature-wrap"><form id="oathForm"><div class="field-grid"><div class="field"><label for="fullName">Full name</label><input id="fullName" name="fullName" autocomplete="name" required maxlength="100" placeholder="Enter your full name"></div><div class="field"><label for="email">Email address</label><input id="email" name="email" type="email" autocomplete="email" required maxlength="160" placeholder="name@example.com"></div></div><div class="sig-head"><label for="signature">Your handwritten signature</label><button class="clear" type="button" id="clearSignature">Clear signature</button></div><div class="canvas-shell"><canvas id="signature" aria-label="Draw your signature here"></canvas></div><label class="consent"><input id="agree" type="checkbox" required><span>I have read the oath and freely make this pledge. I agree that my signature may be included in the initiative's collective signature artwork.</span></label><button class="btn primary" type="submit">Submit my oath</button><div class="status" id="status" role="status"></div></form></div></div></div></section>
   </main>
   <footer class="footer"><div class="wrap footer-in"><span><span class="smallgold">A Drop from Heaven, A Blossom of Hope</span> · A public pledge inspired by the five elements.</span><span>Creative initiative · Department of Biotechnology</span></div></footer>
 
@@ -469,7 +472,26 @@
   </script>
 
 <script>
-(()=>{const player=document.getElementById('videoPlayer'),video=document.getElementById('elementVideo');if(!player||!video)return;document.querySelectorAll('[data-video]').forEach(b=>b.addEventListener('click',()=>{video.src=b.dataset.video;player.hidden=false;player.scrollIntoView({behavior:'smooth',block:'center'});video.play().catch(()=>{});}));document.getElementById('closeVideo').addEventListener('click',()=>{video.pause();video.removeAttribute('src');video.load();player.hidden=true;});})();
+  // Tap the prominent play control to start that specific story video inline.
+  document.querySelectorAll('.video-player').forEach(function(player){
+    const video=player.querySelector('video');
+    const button=player.querySelector('.video-play');
+    if(!video||!button) return;
+    button.addEventListener('click',function(){
+      video.play().then(function(){player.classList.add('is-playing');}).catch(function(){button.querySelector('b').textContent='Tap to play';});
+    });
+    video.addEventListener('play',function(){player.classList.add('is-playing');});
+    video.addEventListener('pause',function(){if(!video.ended) player.classList.remove('is-playing');});
+    video.addEventListener('ended',function(){player.classList.remove('is-playing');});
+    video.addEventListener('error',function(){
+      player.classList.remove('is-playing');
+      let note=player.querySelector('.video-error');
+      if(!note){note=document.createElement('p');note.className='video-error';note.setAttribute('role','status');player.appendChild(note);}
+      note.textContent='This video is temporarily unavailable. Please try again shortly.';
+    });
+    video.addEventListener('loadeddata',function(){const note=player.querySelector('.video-error');if(note)note.remove();});
+  });
 </script>
+
 </body>
 </html>
